@@ -1,11 +1,14 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu, X, Search, ChevronRight } from 'lucide-react'
 import { Logo } from '@/components/layout/Logo'
 import { cn } from '@/lib/utils'
+
+const subscribeNoop = () => () => {}
 
 interface MobileNavigationProps {
   onOpenSearch: () => void
@@ -14,6 +17,8 @@ interface MobileNavigationProps {
 export function MobileNavigation({ onOpenSearch }: MobileNavigationProps) {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
+  // Portal target (document.body) only exists on the client.
+  const isMounted = useSyncExternalStore(subscribeNoop, () => true, () => false)
   const [prevPathname, setPrevPathname] = useState(pathname)
 
   // Close on route change
@@ -66,10 +71,16 @@ export function MobileNavigation({ onOpenSearch }: MobileNavigationProps) {
         <Menu className="size-5" />
       </button>
 
+      {/* Rendered in a portal: the sticky header's backdrop-blur would otherwise become the
+          containing block for these fixed elements (collapsing them to header height and
+          pushing the off-canvas drawer past the viewport's right edge). */}
+      {isMounted &&
+        createPortal(
+          <>
       {/* Drawer Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-xs transition-opacity duration-300"
+          className="fixed inset-0 z-50 md:hidden bg-foreground/40 backdrop-blur-xs transition-opacity duration-300"
           onClick={() => setIsOpen(false)}
           aria-hidden="true"
         />
@@ -82,7 +93,7 @@ export function MobileNavigation({ onOpenSearch }: MobileNavigationProps) {
         aria-label="Mobile Navigation"
         aria-hidden={!isOpen}
         className={cn(
-          'fixed inset-y-0 right-0 z-50 flex w-full max-w-xs flex-col border-l border-border bg-card p-6 shadow-2xl transition-all duration-300 ease-in-out',
+          'fixed inset-y-0 right-0 z-50 flex md:hidden w-full max-w-xs flex-col border-l border-border bg-card p-6 shadow-2xl transition-all duration-300 ease-in-out',
           isOpen
             ? 'translate-x-0 opacity-100 visible'
             : 'translate-x-full opacity-0 invisible pointer-events-none'
@@ -156,6 +167,9 @@ export function MobileNavigation({ onOpenSearch }: MobileNavigationProps) {
           </p>
         </div>
       </div>
+          </>,
+          document.body
+        )}
     </div>
   )
 }

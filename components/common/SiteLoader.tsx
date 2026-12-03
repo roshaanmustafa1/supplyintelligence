@@ -37,6 +37,17 @@ export function SiteLoader() {
     }
   }, [])
 
+  // Lock page scroll while the loader covers the screen so no scrollbar shows over it.
+  useEffect(() => {
+    if (!visible) return
+    const root = document.documentElement
+    const previous = root.style.overflow
+    root.style.overflow = "hidden"
+    return () => {
+      root.style.overflow = previous
+    }
+  }, [visible])
+
   return (
     <AnimatePresence>
       {visible && (

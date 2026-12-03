@@ -99,7 +99,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn('antialiased font-sans', inter.variable, poppins.variable, fontMono.variable)}
     >
-      <body className="flex min-h-screen flex-col bg-background text-foreground antialiased selection:bg-brand-blue/20 selection:text-foreground">
+      <body className="flex min-h-screen flex-col overflow-x-clip bg-background text-foreground antialiased selection:bg-brand-blue/20 selection:text-foreground">
         <ThemeProvider>
           {children}
         </ThemeProvider>
