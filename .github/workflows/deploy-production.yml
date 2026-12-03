@@ -109,6 +109,31 @@ jobs:
         run: |
           scp -P "$WHM_PORT" -o StrictHostKeyChecking=yes \
             release.tar.gz "$WHM_USER@$WHM_HOST:$WHM_PATH/incoming.tar.gz"
+      - name: Ensure shared/.env on server
+        # Runtime env lives in shared/.env (symlinked to .env by the deploy
+        # step). It is written here from GitHub secrets so no one has to
+        # handle the values by hand; the file is created only if missing,
+        # so a hand-edited shared/.env is never overwritten.
+        run: |
+          ssh -p "$WHM_PORT" -o StrictHostKeyChecking=yes \
+            "$WHM_USER@$WHM_HOST" "bash -s '$WHM_PATH'" <<'EOF'
+          set -euo pipefail
+          APP="$1"
+          mkdir -p "$APP/shared"
+          if [ ! -f "$APP/shared/.env" ]; then
+            cat > "$APP/shared/.env" <<'ENVEOF'
+          DATABASE_URL=${{ secrets.DATABASE_URL }}
+          DATABASE_URL_UNPOOLED=${{ secrets.DATABASE_URL_UNPOOLED }}
+          AUTH_SECRET=${{ secrets.AUTH_SECRET }}
+          NEXT_PUBLIC_SITE_URL=https://supplyintelligence.org
+          NODE_ENV=production
+          ENVEOF
+            chmod 600 "$APP/shared/.env"
+            echo "shared/.env created"
+          else
+            echo "shared/.env already exists - left untouched"
+          fi
+          EOF
       - name: Deploy on server
         run: |
           TS=$(date +%Y%m%d-%H%M%S)
