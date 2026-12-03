@@ -118,7 +118,7 @@ async function main() {
   const artMap = new Map();
   for (const a of data.articles) {
     if (artBySlug.has(a.slug)) { artMap.set(a.id, artBySlug.get(a.slug)); bump('articles', 'skipped'); continue; }
-    const row = clean(a, ['createdAt', 'updatedAt', 'publishedAt'], []);
+    const row = clean(a, ['createdAt', 'updatedAt', 'publishedAt', 'scheduledAt', 'archivedAt'], ['isAiGenerated']);
     row.authorId = userMap.get(row.authorId) || row.authorId;
     row.categoryId = row.categoryId ? (catMap.get(row.categoryId) || null) : null;
     await prisma.article.create({ data: row });
