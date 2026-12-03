@@ -145,7 +145,8 @@ async function main() {
   const prodRV = new Set((await prisma.resourceVersion.findMany({ select: { resourceId: true, version: true } })).map((v) => v.resourceId + '|' + v.version));
   const rvMap = new Map(); // local version id -> prod version id (same id when inserted)
   for (const v of data.resourceVersions) {
-    const rid = resMap.get(v.resourceId) || v.resourceId;
+    if (!resMap.has(v.resourceId)) { bump('resourceVersions', 'skipped'); continue; }
+    const rid = resMap.get(v.resourceId);
     const key = rid + '|' + v.version;
     if (prodRV.has(key)) { rvMap.set(v.id, v.id); bump('resourceVersions', 'skipped'); continue; }
     const row = clean(v, ['createdAt', 'publishedAt'], ['isCurrent']);
@@ -159,9 +160,10 @@ async function main() {
   // ---- 11. ResourceFiles (by storageKey) ----
   const prodRF = new Set((await prisma.resourceFile.findMany({ select: { storageKey: true } })).map((f) => f.storageKey));
   for (const f of data.resourceFiles) {
+    if (!resMap.has(f.resourceId)) { bump('resourceFiles', 'skipped'); continue; }
     if (prodRF.has(f.storageKey)) { bump('resourceFiles', 'skipped'); continue; }
     const row = clean(f, ['createdAt'], ['isPrimary']);
-    row.resourceId = resMap.get(row.resourceId) || row.resourceId;
+    row.resourceId = resMap.get(row.resourceId);
     row.versionId = row.versionId ? (rvMap.get(row.versionId) || null) : null;
     await prisma.resourceFile.create({ data: row });
     prodRF.add(f.storageKey);
@@ -171,7 +173,8 @@ async function main() {
   // ---- 12. ResourceCategoryAssignments (by resourceId+categoryId) ----
   const prodRCA = new Set((await prisma.resourceCategoryAssignment.findMany({ select: { resourceId: true, categoryId: true } })).map((x) => x.resourceId + '|' + x.categoryId));
   for (const x of data.resourceCategoryAssignments) {
-    const rid = resMap.get(x.resourceId) || x.resourceId;
+    if (!resMap.has(x.resourceId)) { bump('resourceCategoryAssignments', 'skipped'); continue; }
+    const rid = resMap.get(x.resourceId);
     const cid = rcMap.get(x.categoryId) || x.categoryId;
     const key = rid + '|' + cid;
     if (prodRCA.has(key)) { bump('resourceCategoryAssignments', 'skipped'); continue; }
