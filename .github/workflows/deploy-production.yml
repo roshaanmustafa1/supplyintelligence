@@ -94,6 +94,7 @@ jobs:
           rm -rf release/.next/standalone
           cp -r public release/public
           cp -r storage release/storage
+          cp -r prisma release/prisma
           cp package.json package-lock.json release/
           tar -czf release.tar.gz -C release .
       - name: Start SSH agent
