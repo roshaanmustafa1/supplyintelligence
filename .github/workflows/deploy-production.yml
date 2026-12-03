@@ -1,0 +1,202 @@
+# Deploy production (supplyintelligence) - adapted from Prime Claim v3
+# (in-place deploy; health/verify/rollback checks run via SSH ON the server).
+#
+# cPanel account: supplyintel
+# App root:      /home/supplyintel/supplyintelligence
+# Domain:        https://supplyintelligence.org
+#
+# Differences from Prime Claim v3 (deliberate):
+# - next.config.ts has NO `output: "standalone"` in the repo, so the workflow
+#   enables it on the RUNNER copy only (see "Enable standalone output" step).
+#   The repo is never modified; if the repo later adds standalone output,
+#   that step becomes a no-op.
+# - `npx prisma generate` + `npx prisma migrate deploy` run on the runner
+#   (Neon is publicly reachable). The WHM server never runs migrations.
+# - First-deploy setup (db:admin + db:bootstrap) runs ONLY when the workflow
+#   is dispatched manually with run_setup=true. Pushes to main skip it.
+# - Tarball also ships `storage/` (git-tracked resource templates, 0.7 MB)
+#   and package.json + package-lock.json (needed for the one-time nodevenv
+#   install on the server). Still NO node_modules in the tarball: the cPanel
+#   nodevenv provides it, and extracting node_modules over the venv symlink
+#   is dangerous (Prime Claim lesson, see handover.md).
+# - Runtime env lives in shared/.env on the server (symlinked to .env).
+#   It must be created once before the first deploy (see deploy.config.json).
+name: Deploy production (supplyintelligence)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_setup:
+        description: 'First deploy only: create the admin (db:admin) and bootstrap default content (db:bootstrap) against production'
+        type: boolean
+        default: false
+concurrency:
+  group: deploy-supplyintelligence-production
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      WHM_HOST: ${{ secrets.WHM_HOST }}
+      WHM_USER: ${{ secrets.WHM_USER }}
+      WHM_PORT: ${{ secrets.WHM_PORT }}
+      WHM_PATH: ${{ secrets.WHM_PATH }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install, generate client, apply migrations
+        run: |
+          npm ci
+          npx prisma generate
+          npx prisma migrate deploy
+      - name: First-deploy setup (admin + bootstrap content)
+        if: ${{ inputs.run_setup }}
+        env:
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          npm run db:admin
+          npm run db:bootstrap
+      - name: Enable standalone output (runner copy only, repo untouched)
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+          const p = 'next.config.ts';
+          let c = fs.readFileSync(p, 'utf8');
+          if (c.includes('standalone')) { console.log('standalone already present'); process.exit(0); }
+          const anchor = 'const nextConfig: NextConfig = {';
+          if (!c.includes(anchor)) { console.error('anchor not found in next.config.ts'); process.exit(1); }
+          c = c.replace(anchor, anchor + '\n  output: "standalone",');
+          fs.writeFileSync(p, c);
+          console.log('standalone output enabled (runner copy only)');
+          EOF
+      - name: Build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://supplyintelligence.org
+        run: |
+          npm run build
+          test -f .next/standalone/server.js || { echo "standalone server.js missing - standalone patch did not apply"; exit 1; }
+          test -f .next/BUILD_ID || { echo "BUILD_ID missing"; exit 1; }
+      - name: Package release
+        run: |
+          mkdir -p release
+          cp .next/standalone/server.js release/server.js
+          cp -r .next release/.next
+          rm -rf release/.next/standalone
+          cp -r public release/public
+          cp -r storage release/storage
+          cp package.json package-lock.json release/
+          tar -czf release.tar.gz -C release .
+      - name: Start SSH agent
+        uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.WHM_SSH_KEY }}
+      - name: Set up known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.WHM_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Transfer release
+        run: |
+          scp -P "$WHM_PORT" -o StrictHostKeyChecking=yes \
+            release.tar.gz "$WHM_USER@$WHM_HOST:$WHM_PATH/incoming.tar.gz"
+      - name: Deploy on server
+        run: |
+          TS=$(date +%Y%m%d-%H%M%S)
+          echo "RELEASE_TS=$TS" >> "$GITHUB_ENV"
+          ssh -p "$WHM_PORT" -o StrictHostKeyChecking=yes \
+            "$WHM_USER@$WHM_HOST" "bash -s '$WHM_PATH' '$TS'" <<'EOF'
+          set -euo pipefail
+          APP="$1"; TS="$2"
+          exec 9>"$APP/deploy.lock"
+          flock -n 9 || { echo "deploy already running"; exit 1; }
+          rm -rf "$APP/previous"
+          mkdir -p "$APP/previous"
+          [ -f "$APP/server.js" ] && cp -a "$APP/server.js" "$APP/previous/"
+          [ -d "$APP/.next" ] && cp -a "$APP/.next" "$APP/previous/"
+          [ -d "$APP/public" ] && cp -a "$APP/public" "$APP/previous/"
+          [ -f "$APP/RELEASE_ID" ] && cp -a "$APP/RELEASE_ID" "$APP/previous/"
+          rm -rf "$APP/server.js" "$APP/.next" "$APP/public"
+          tar -xzf "$APP/incoming.tar.gz" -C "$APP"
+          rm -f "$APP/incoming.tar.gz"
+          test -f "$APP/server.js" || { echo "server.js missing"; exit 1; }
+          test -f "$APP/.next/BUILD_ID" || { echo "BUILD_ID missing"; exit 1; }
+          printf '%s' "$TS" > "$APP/RELEASE_ID"
+          if [ -f "$APP/shared/.env" ]; then ln -sf "$APP/shared/.env" "$APP/.env"; fi
+          pkill -f "node server.js" || true
+          pkill -f "next-server" || true
+          sleep 2
+          mkdir -p "$APP/tmp"
+          touch "$APP/tmp/restart.txt"
+          echo "DEPLOYED $APP (in-place $TS)"
+          EOF
+      - name: Health check
+        run: |
+          ssh -p "$WHM_PORT" -o StrictHostKeyChecking=yes \
+            "$WHM_USER@$WHM_HOST" <<'EOF'
+          for i in $(seq 1 24); do
+            if curl -fsS --max-time 10 "https://supplyintelligence.org/api/health" | grep -q '"ok":true'; then
+              echo "HEALTHY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "health check failed"
+          exit 1
+          EOF
+      - name: Verify pages
+        run: |
+          ssh -p "$WHM_PORT" -o StrictHostKeyChecking=yes \
+            "$WHM_USER@$WHM_HOST" <<'EOF'
+          for p in "" "blog" "contact"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "https://supplyintelligence.org/$p")
+            echo "$code /$p"
+            [ "$code" = "200" ] || exit 1
+          done
+          EOF
+      - name: Tag release and log
+        run: |
+          git tag "prod-$RELEASE_TS"
+          git push origin "prod-$RELEASE_TS"
+          ssh -p "$WHM_PORT" -o StrictHostKeyChecking=yes \
+            "$WHM_USER@$WHM_HOST" "bash -s '$WHM_PATH' '$RELEASE_TS' '$GITHUB_SHA'" <<'EOF'
+          APP="$1"; TS="$2"; SHA="$3"
+          echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) DEPLOY $SHA in-place $TS HEALTHY" >> "$APP/deploy.log"
+          EOF
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          ssh -p "$WHM_PORT" -o StrictHostKeyChecking=yes \
+            "$WHM_USER@$WHM_HOST" "bash -s '$WHM_PATH'" <<'EOF'
+          APP="$1"
+          [ -f "$APP/previous/server.js" ] || { echo "no previous release"; exit 1; }
+          rm -rf "$APP/server.js" "$APP/.next" "$APP/public"
+          mv "$APP/previous/server.js" "$APP/previous/.next" "$APP/previous/public" "$APP/"
+          [ -f "$APP/previous/RELEASE_ID" ] && mv "$APP/previous/RELEASE_ID" "$APP/"
+          pkill -f "node server.js" || true
+          pkill -f "next-server" || true
+          sleep 2
+          touch "$APP/tmp/restart.txt"
+          echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) ROLLBACK in-place -> previous" >> "$APP/deploy.log"
+          EOF
+          ssh -p "$WHM_PORT" -o StrictHostKeyChecking=yes \
+            "$WHM_USER@$WHM_HOST" <<'EOF'
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 10 "https://supplyintelligence.org/api/health" | grep -q '"ok":true'; then
+              echo "rollback healthy again - deploy failed"
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "rollback health check FAILED - previous release did not come back"
+          exit 1
+          EOF
