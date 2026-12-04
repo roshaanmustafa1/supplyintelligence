@@ -61,9 +61,6 @@ export function IntelligenceHero({ article }: { article?: Article }) {
                 </Link>
               ))}
             </div>
-            <Link href="/topics" className="mt-6 flex items-center justify-between gap-4 border-t border-slate-200 pt-4 text-xs font-semibold text-slate-700 transition-colors hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky">
-              Find your area of interest <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
           </aside>
         </div>
       </Container>
