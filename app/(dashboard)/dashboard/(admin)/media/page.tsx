@@ -18,18 +18,21 @@ const SEED_ASSETS = [
 
 async function loadAssets() {
   if ((await prisma.mediaAsset.count()) === 0) {
-    await prisma.mediaAsset.createMany({
-      data: SEED_ASSETS.map((a) => ({
-        filename: a.path.split('/').pop() ?? a.path,
-        originalName: a.title,
-        mimeType: 'image/jpeg',
-        sizeBytes: a.kb * 1024,
-        storagePath: `public${a.path}`,
-        url: a.path,
-        altText: a.alt,
-        uploadedBy: 'system',
-      })),
-    })
+    // createMany is an implicit transaction under the HTTP driver: insert one by one.
+    for (const a of SEED_ASSETS) {
+      await prisma.mediaAsset.create({
+        data: {
+          filename: a.path.split('/').pop() ?? a.path,
+          originalName: a.title,
+          mimeType: 'image/jpeg',
+          sizeBytes: a.kb * 1024,
+          storagePath: `public${a.path}`,
+          url: a.path,
+          altText: a.alt,
+          uploadedBy: 'system',
+        },
+      })
+    }
   }
   return getMediaAssets()
 }

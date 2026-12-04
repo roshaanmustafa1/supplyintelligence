@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db'
 import type { Article as PublicArticle } from '@/data/articles'
 import { sanitizeArticleHtml } from '@/lib/article-html'
+import { findOrCreateTag } from '@/lib/services/tag.service'
 
 export interface ArticleFilterOptions {
   page?: number
@@ -248,12 +249,13 @@ export async function getArticleBySlug(slug: string) {
 
 async function syncArticleCategories(articleId: string, categoryIds: string[]) {
   const unique = [...new Set(categoryIds.filter(Boolean))]
-  await prisma.$transaction([
-    prisma.articleCategory.deleteMany({ where: { articleId } }),
-    ...(unique.length > 0
-      ? [prisma.articleCategory.createMany({ data: unique.map((categoryId) => ({ articleId, categoryId })) })]
-      : []),
-  ])
+  // Neon HTTP driver has no transaction support (not even the array form):
+  // run the writes sequentially.
+  await prisma.articleCategory.deleteMany({ where: { articleId } })
+  // createMany is also an implicit transaction under the HTTP driver: insert one by one.
+  for (const categoryId of unique) {
+    await prisma.articleCategory.create({ data: { articleId, categoryId } })
+  }
 }
 
 export async function createArticle(input: CreateArticleInput) {
@@ -279,16 +281,13 @@ export async function createArticle(input: CreateArticleInput) {
   if (tags && tags.length > 0) {
     for (const tagName of tags) {
       const tagSlug = tagName.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-')
-      const tag = await prisma.tag.upsert({
-        where: { slug: tagSlug },
-        update: {},
-        create: { name: tagName.trim(), slug: tagSlug },
-      })
-      await prisma.articleTag.upsert({
+      const tag = await findOrCreateTag(tagName.trim(), tagSlug)
+      const link = await prisma.articleTag.findUnique({
         where: { articleId_tagId: { articleId: article.id, tagId: tag.id } },
-        update: {},
-        create: { articleId: article.id, tagId: tag.id },
       })
+      if (!link) {
+        await prisma.articleTag.create({ data: { articleId: article.id, tagId: tag.id } })
+      }
     }
   }
 
@@ -359,14 +358,13 @@ export async function updateArticle(input: UpdateArticleInput, editorUserId?: st
     // Add new tags
     for (const tagName of tags) {
       const tagSlug = tagName.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-')
-      const tag = await prisma.tag.upsert({
-        where: { slug: tagSlug },
-        update: {},
-        create: { name: tagName.trim(), slug: tagSlug },
+      const tag = await findOrCreateTag(tagName.trim(), tagSlug)
+      const link = await prisma.articleTag.findUnique({
+        where: { articleId_tagId: { articleId: id, tagId: tag.id } },
       })
-      await prisma.articleTag.create({
-        data: { articleId: id, tagId: tag.id },
-      })
+      if (!link) {
+        await prisma.articleTag.create({ data: { articleId: id, tagId: tag.id } })
+      }
     }
   }
 

@@ -4,7 +4,6 @@ import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
-  MessageSquare,
   ArrowLeft,
   Save,
   CheckCircle2,
@@ -246,15 +245,6 @@ export function ArticleEditor({
             <Eye className="size-3.5" />
             <span>Preview</span>
           </button>
-          {initialData?.id && (
-            <Link
-              href={`/dashboard/comments?articleId=${initialData.id}`}
-              className="flex items-center gap-1.5 rounded-xl border border-dashboard-border bg-dashboard-card px-3.5 py-2 text-sm font-semibold text-dashboard-foreground transition-colors hover:bg-dashboard-accent"
-            >
-              <MessageSquare className="size-3.5" />
-              <span>Comments</span>
-            </Link>
-          )}
           <button
             type="button"
             onClick={() => handleSave('DRAFT')}

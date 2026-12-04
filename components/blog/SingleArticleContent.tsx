@@ -7,15 +7,12 @@ import { ArticleMetaBar } from '@/components/blog/ArticleMetaBar'
 import { ArticleQuoteCard } from '@/components/blog/ArticleQuoteCard'
 import { ArticleMediaGallery } from '@/components/blog/ArticleMediaGallery'
 import { ArticleTagsShare } from '@/components/blog/ArticleTagsShare'
-import { ArticleComments, type PublicComment } from '@/components/blog/ArticleComments'
 
 interface SingleArticleContentProps {
   article: Article
-  comments: PublicComment[] | null
-  commentsCount: number
 }
 
-export function SingleArticleContent({ article, comments, commentsCount }: SingleArticleContentProps) {
+export function SingleArticleContent({ article }: SingleArticleContentProps) {
   const section0 = article.sections[0]
   const section1 = article.sections[1]
   const remainingSections = article.sections.slice(2)
@@ -59,7 +56,6 @@ export function SingleArticleContent({ article, comments, commentsCount }: Singl
         date={article.date}
         category={article.category}
         categorySlug={article.categorySlug}
-        commentsCount={commentsCount}
       />
 
       {/* 3. Main Article Heading */}
@@ -177,15 +173,11 @@ export function SingleArticleContent({ article, comments, commentsCount }: Singl
         </div>
       )}
 
-      {/* 9. Tags & Social Share Bar matching screenshot */}
+      {/* 9. Tags */}
       <ArticleTagsShare
         tags={article.tags}
         categorySlug={article.categorySlug}
-        title={article.title}
       />
-
-      {/* 10. Comments Section & Leave A Comment Form matching screenshot */}
-      {comments && <ArticleComments slug={article.slug} comments={comments} />}
     </article>
   )
 }

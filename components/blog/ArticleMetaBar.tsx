@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Calendar, Tag, MessageSquare } from 'lucide-react'
+import { Calendar, Tag } from 'lucide-react'
 import { type ArticleAuthor } from '@/data/articles'
 
 interface ArticleMetaBarProps {
@@ -8,7 +8,6 @@ interface ArticleMetaBarProps {
   date: string
   category: string
   categorySlug: string
-  commentsCount?: number
 }
 
 export function ArticleMetaBar({
@@ -16,7 +15,6 @@ export function ArticleMetaBar({
   date,
   category,
   categorySlug,
-  commentsCount = 2,
 }: ArticleMetaBarProps) {
   const avatarSrc = author.avatar || '/images/author-marcus.webp'
 
@@ -59,18 +57,6 @@ export function ArticleMetaBar({
         <span>{category}</span>
       </Link>
 
-      <span className="text-slate-300 hidden sm:inline" aria-hidden="true">
-        |
-      </span>
-
-      {/* Comments Count Anchor */}
-      <a
-        href="#comments"
-        className="flex items-center gap-1.5 text-slate-600 hover:text-brand-sky transition-colors"
-      >
-        <MessageSquare className="size-3.5 text-slate-400" />
-        <span>{commentsCount} Comments</span>
-      </a>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, FileText, Layers, FolderTree, Tags, Image, Sparkles,
-  Bot, Cpu, MessageSquare, BarChart3, SearchCode, Users, History, Settings,
+  Bot, Cpu, BarChart3, SearchCode, Users, Settings,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -26,7 +26,6 @@ export const dashboardNavigation: DashboardNavSection[] = [
     { title: 'Artifacts & Templates', href: '/dashboard/artifacts', icon: Layers },
     { title: 'Categories', href: '/dashboard/categories', icon: FolderTree },
     { title: 'Tags', href: '/dashboard/tags', icon: Tags },
-    { title: 'Comments', href: '/dashboard/comments', icon: MessageSquare },
     { title: 'Media Library', href: '/dashboard/media', icon: Image },
   ] },
   { title: 'AI & AUTOMATION', tab: 'AI & Automation', items: [
@@ -40,7 +39,6 @@ export const dashboardNavigation: DashboardNavSection[] = [
   ] },
   { title: 'SYSTEM & GOVERNANCE', tab: 'System', items: [
     { title: 'User Management', href: '/dashboard/users', icon: Users },
-    { title: 'Activity & Audit', href: '/dashboard/activity', icon: History },
     { title: 'Settings', href: '/dashboard/settings', icon: Settings },
   ] },
 ]
