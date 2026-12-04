@@ -58,8 +58,8 @@ async function runProbes() {
   const homeHtml = await rHome.text()
   console.log('  -> Homepage contains Artifacts link:', homeHtml.includes('/artifacts'))
 
-  const rBlog = await fetch('http://localhost:3000/blog')
-  console.log('GET /blog:', rBlog.status)
+  const rBlog = await fetch('http://localhost:3000/articles')
+  console.log('GET /articles:', rBlog.status)
 
   console.log('--- ALL RUNTIME PROBES COMPLETED SUCCESSFULLY ---')
 }

@@ -48,7 +48,7 @@ export function ArticleHeroBanner({
 
             <li>
               <Link
-                href="/blog"
+                href="/articles"
                 className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sky-400 rounded-xs"
               >
                 Our Blog
@@ -62,7 +62,7 @@ export function ArticleHeroBanner({
                 </li>
                 <li>
                   <Link
-                    href={`/blog?topic=${categorySlug}`}
+                    href={`/articles?topic=${categorySlug}`}
                     className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sky-400 rounded-xs text-sky-400 font-semibold"
                   >
                     {category}

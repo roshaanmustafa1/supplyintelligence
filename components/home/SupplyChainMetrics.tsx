@@ -196,7 +196,7 @@ export function SupplyChainMetrics() {
                   <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500 font-medium">
                     <span>{item.timeframe}</span>
                     <Link
-                      href="/blog"
+                      href="/articles"
                       className="inline-flex items-center gap-0.5 text-brand-sky font-semibold hover:text-slate-950 transition-colors"
                     >
                       <span>Analysis</span>

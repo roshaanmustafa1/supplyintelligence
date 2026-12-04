@@ -120,7 +120,7 @@ export function SearchModal({ articles, isOpen, onClose }: SearchModalProps) {
               {filteredArticles.map((article) => (
                 <Link
                   key={article.slug}
-                  href={`/blog/${article.slug}`}
+                  href={`/articles/${article.slug}`}
                   onClick={onClose}
                   className="group flex flex-col gap-1.5 rounded-lg border border-transparent p-3 transition-colors hover:border-border hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
@@ -152,7 +152,7 @@ export function SearchModal({ articles, isOpen, onClose }: SearchModalProps) {
         <div className="flex items-center justify-between border-t border-border-subtle bg-surface-subtle px-4 py-2.5 text-[11px] text-muted-foreground">
           <span>Press ESC or click outside to close</span>
           <Link
-            href="/blog"
+            href="/articles"
             onClick={onClose}
             className="inline-flex items-center gap-1 font-semibold text-brand-blue hover:underline"
           >

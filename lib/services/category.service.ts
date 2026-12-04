@@ -83,10 +83,11 @@ export async function updateCategory({ id, ...data }: UpdateCategoryInput) {
 
 export async function deleteCategory(id: string) {
   // Reassign or unassign articles before deletion
-  await prisma.article.updateMany({
-    where: { categoryId: id },
-    data: { categoryId: null },
-  })
+  // updateMany is an implicit transaction under the HTTP driver: update row by row.
+  const affected = await prisma.article.findMany({ where: { categoryId: id }, select: { id: true } })
+  for (const { id: articleId } of affected) {
+    await prisma.article.update({ where: { id: articleId }, data: { categoryId: null } })
+  }
 
   return prisma.category.delete({
     where: { id },

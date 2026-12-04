@@ -7,7 +7,7 @@ import { BlogFilter } from '@/components/blog/BlogFilter'
 import { NewsletterSection } from '@/components/home/NewsletterSection'
 
 export const metadata: Metadata = {
-  alternates: { canonical: '/blog' },
+  alternates: { canonical: '/articles' },
   title: 'Articles & Editorial Archive | Supply Intelligence',
   description:
     'Comprehensive archive of practical insights, frameworks, and field perspectives on procurement, supply chain orchestration, AI, and project delivery.',
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     title: 'Articles & Editorial Archive | Supply Intelligence',
     description:
       'Comprehensive archive of practical insights, frameworks, and field perspectives on procurement, supply chain orchestration, AI, and project delivery.',
-    url: 'https://supplyintelligence.com/blog',
+    url: 'https://supplyintelligence.com/articles',
   },
 }
 

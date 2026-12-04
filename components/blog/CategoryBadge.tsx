@@ -28,7 +28,7 @@ export function CategoryBadge({
   if (clickable && categorySlug) {
     return (
       <Link
-        href={`/blog?topic=${categorySlug}`}
+        href={`/articles?topic=${categorySlug}`}
         className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-xs"
       >
         {content}

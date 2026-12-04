@@ -6,8 +6,6 @@ import { ArticleHeroBanner } from '@/components/blog/ArticleHeroBanner'
 import { SingleArticleContent } from '@/components/blog/SingleArticleContent'
 import { BlogSidebar } from '@/components/blog/BlogSidebar'
 import { RelatedArticles } from '@/components/blog/RelatedArticles'
-import { prisma } from '@/lib/db'
-import { listApprovedComments } from '@/lib/services/comment.service'
 import { NewsletterSection } from '@/components/home/NewsletterSection'
 
 interface ArticlePageProps {
@@ -29,12 +27,12 @@ export async function generateMetadata({
     }
   }
 
-  const url = `https://supplyintelligence.com/blog/${article.slug}`
+  const url = `https://supplyintelligence.com/articles/${article.slug}`
 
   return {
     title: article.seoTitle || `${article.title} | Supply Intelligence`,
     description: article.seoDescription || article.excerpt,
-    alternates: { canonical: `/blog/${article.slug}` },
+    alternates: { canonical: `/articles/${article.slug}` },
     keywords: article.tags,
     authors: [{ name: article.author.name }],
     openGraph: {
@@ -72,13 +70,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   const relatedArticles = await getRelatedArticles(article.slug, article.categorySlug, 4)
 
-  // Comments only exist for articles stored in the database.
-  const dbArticle = await prisma.article
-    .findUnique({ where: { slug: article.slug }, select: { id: true } })
-    .catch(() => null)
-  const comments = dbArticle ? await listApprovedComments(dbArticle.id) : []
-  const commentsCount = comments.reduce((n, c) => n + 1 + c.replies.length, 0)
-
   return (
     <>
       <ArticleJsonLd article={article} />
@@ -94,24 +85,15 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       <main id="main-content" className="w-full bg-editorial-canvas py-8 sm:py-12 lg:py-14">
         <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 xl:gap-10 items-start">
-            {/* Left Column (Article content, media gallery, quote, tags, comments) */}
+            {/* Left Column (Article content, media gallery, quote, tags) */}
             <div className="lg:col-span-8">
-              <SingleArticleContent
-                article={article}
-                comments={dbArticle ? comments.map((c) => ({
-                  ...c,
-                  createdAt: c.createdAt.toISOString(),
-                  replies: c.replies.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
-                })) : null}
-                commentsCount={commentsCount}
-              />
+              <SingleArticleContent article={article} />
             </div>
 
-            {/* Right Column (Sidebar widgets: search, category, recent posts, author, tags) */}
+            {/* Right Column (Sidebar widgets: search, category, recent posts, tags) */}
             <aside className="lg:col-span-4" aria-label="Sidebar Intelligence">
               <BlogSidebar
                 currentCategorySlug={article.categorySlug}
-                author={article.author}
                 recentArticles={relatedArticles}
               />
             </aside>

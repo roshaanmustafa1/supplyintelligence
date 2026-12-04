@@ -256,58 +256,56 @@ export async function createResource(
     )
   }
 
-  return prisma.$transaction(async (tx) => {
-    const resource = await tx.resource.create({
-      data: {
-        title: data.title,
-        slug: data.slug,
-        description: data.description,
-        resourceType: data.resourceType,
-        status: initialStatus,
-        thumbnail: data.thumbnail,
-        seoTitle: data.seoTitle,
-        seoDescription: data.seoDescription,
-        isFeatured: data.isFeatured ?? false,
-        featuredOrder: data.featuredOrder,
-        authorId: data.authorId || actorId,
-        publishedAt: initialStatus === 'PUBLISHED' ? new Date() : null,
-      },
-    })
+  // Neon HTTP driver has no transaction support: run the writes sequentially.
+  const resource = await prisma.resource.create({
+    data: {
+      title: data.title,
+      slug: data.slug,
+      description: data.description,
+      resourceType: data.resourceType,
+      status: initialStatus,
+      thumbnail: data.thumbnail,
+      seoTitle: data.seoTitle,
+      seoDescription: data.seoDescription,
+      isFeatured: data.isFeatured ?? false,
+      featuredOrder: data.featuredOrder,
+      authorId: data.authorId || actorId,
+      publishedAt: initialStatus === 'PUBLISHED' ? new Date() : null,
+    },
+  })
 
-    // Assign categories if provided
-    if (data.categoryIds && data.categoryIds.length > 0) {
-      await tx.resourceCategoryAssignment.createMany({
-        data: data.categoryIds.map((categoryId) => ({
-          resourceId: resource.id,
-          categoryId,
-        })),
+  // Assign categories if provided
+  if (data.categoryIds && data.categoryIds.length > 0) {
+    for (const categoryId of data.categoryIds) {
+      await prisma.resourceCategoryAssignment.create({
+        data: { resourceId: resource.id, categoryId },
       })
     }
+  }
 
-    // Initialize initial v1.0.0 version record
-    await tx.resourceVersion.create({
-      data: {
-        resourceId: resource.id,
-        version: '1.0.0',
-        changelog: 'Initial version',
-        isCurrent: true,
-        publishedAt: initialStatus === 'PUBLISHED' ? new Date() : null,
-      },
-    })
-
-    // Record creation event
-    await tx.resourceEvent.create({
-      data: {
-        resourceId: resource.id,
-        eventType: 'CREATED',
-        actorType: actorId ? 'USER' : 'SYSTEM',
-        actorId,
-        metadata: JSON.stringify({ initialStatus, resourceType: data.resourceType }),
-      },
-    })
-
-    return getResourceById(resource.id, { includeUnpublished: true, client: tx })
+  // Initialize initial v1.0.0 version record
+  await prisma.resourceVersion.create({
+    data: {
+      resourceId: resource.id,
+      version: '1.0.0',
+      changelog: 'Initial version',
+      isCurrent: true,
+      publishedAt: initialStatus === 'PUBLISHED' ? new Date() : null,
+    },
   })
+
+  // Record creation event
+  await prisma.resourceEvent.create({
+    data: {
+      resourceId: resource.id,
+      eventType: 'CREATED',
+      actorType: actorId ? 'USER' : 'SYSTEM',
+      actorId,
+      metadata: JSON.stringify({ initialStatus, resourceType: data.resourceType }),
+    },
+  })
+
+  return getResourceById(resource.id, { includeUnpublished: true })
 }
 
 /**
@@ -336,48 +334,46 @@ export async function updateResource(
     }
   }
 
-  return prisma.$transaction(async (tx) => {
-    await tx.resource.update({
-      where: { id },
-      data: {
-        title: data.title,
-        slug: data.slug,
-        description: data.description,
-        resourceType: data.resourceType,
-        thumbnail: data.thumbnail,
-        seoTitle: data.seoTitle,
-        seoDescription: data.seoDescription,
-        isFeatured: data.isFeatured,
-        featuredOrder: data.featuredOrder,
-      },
-    })
+  // Neon HTTP driver has no transaction support: run the writes sequentially.
+  await prisma.resource.update({
+    where: { id },
+    data: {
+      title: data.title,
+      slug: data.slug,
+      description: data.description,
+      resourceType: data.resourceType,
+      thumbnail: data.thumbnail,
+      seoTitle: data.seoTitle,
+      seoDescription: data.seoDescription,
+      isFeatured: data.isFeatured,
+      featuredOrder: data.featuredOrder,
+    },
+  })
 
-    if (data.categoryIds) {
-      // Re-assign categories
-      await tx.resourceCategoryAssignment.deleteMany({
-        where: { resourceId: id },
-      })
-      if (data.categoryIds.length > 0) {
-        await tx.resourceCategoryAssignment.createMany({
-          data: data.categoryIds.map((categoryId) => ({
-            resourceId: id,
-            categoryId,
-          })),
+  if (data.categoryIds) {
+    // Re-assign categories
+    await prisma.resourceCategoryAssignment.deleteMany({
+      where: { resourceId: id },
+    })
+    if (data.categoryIds.length > 0) {
+      for (const categoryId of data.categoryIds) {
+        await prisma.resourceCategoryAssignment.create({
+          data: { resourceId: id, categoryId },
         })
       }
     }
+  }
 
-    await tx.resourceEvent.create({
-      data: {
-        resourceId: id,
-        eventType: 'UPDATED',
-        actorType: actorId ? 'USER' : 'SYSTEM',
-        actorId,
-      },
-    })
-
-    return getResourceById(id, { includeUnpublished: true, client: tx })
+  await prisma.resourceEvent.create({
+    data: {
+      resourceId: id,
+      eventType: 'UPDATED',
+      actorType: actorId ? 'USER' : 'SYSTEM',
+      actorId,
+    },
   })
+
+  return getResourceById(id, { includeUnpublished: true })
 }
 
 /**
@@ -416,30 +412,29 @@ export async function transitionPublicationStatus(
     }
   }
 
-  return prisma.$transaction(async (tx) => {
-    const publishedAt =
-      targetStatus === 'PUBLISHED' ? new Date() : targetStatus === 'DRAFT' ? null : undefined
+  // Neon HTTP driver has no transaction support: run the writes sequentially.
+  const publishedAt =
+    targetStatus === 'PUBLISHED' ? new Date() : targetStatus === 'DRAFT' ? null : undefined
 
-    const updated = await tx.resource.update({
-      where: { id },
-      data: {
-        status: targetStatus,
-        ...(publishedAt !== undefined ? { publishedAt } : {}),
-      },
-    })
-
-    await tx.resourceEvent.create({
-      data: {
-        resourceId: id,
-        eventType: `STATUS_${targetStatus}`,
-        actorType: actorId ? 'USER' : 'SYSTEM',
-        actorId,
-        metadata: JSON.stringify({ from: currentStatus, to: targetStatus }),
-      },
-    })
-
-    return updated
+  const updated = await prisma.resource.update({
+    where: { id },
+    data: {
+      status: targetStatus,
+      ...(publishedAt !== undefined ? { publishedAt } : {}),
+    },
   })
+
+  await prisma.resourceEvent.create({
+    data: {
+      resourceId: id,
+      eventType: `STATUS_${targetStatus}`,
+      actorType: actorId ? 'USER' : 'SYSTEM',
+      actorId,
+      metadata: JSON.stringify({ from: currentStatus, to: targetStatus }),
+    },
+  })
+
+  return updated
 }
 
 /**
@@ -764,34 +759,36 @@ export async function createResourceVersion(
     throw new Error(`Resource not found (id: ${resourceId}).`)
   }
 
-  return prisma.$transaction(async (tx) => {
-    // Unmark existing versions as current
-    await tx.resourceVersion.updateMany({
-      where: { resourceId },
-      data: { isCurrent: false },
-    })
-
-    const newVersion = await tx.resourceVersion.create({
-      data: {
-        resourceId,
-        version,
-        changelog,
-        isCurrent: true,
-      },
-    })
-
-    await tx.resourceEvent.create({
-      data: {
-        resourceId,
-        eventType: 'VERSION_CREATED',
-        actorType: actorId ? 'USER' : 'SYSTEM',
-        actorId,
-        metadata: JSON.stringify({ version }),
-      },
-    })
-
-    return newVersion
+  // Neon HTTP driver has no transaction support: run the writes sequentially.
+  // Unmark existing versions as current
+  const currentVersions = await prisma.resourceVersion.findMany({
+    where: { resourceId, isCurrent: true },
+    select: { id: true },
   })
+  for (const { id } of currentVersions) {
+    await prisma.resourceVersion.update({ where: { id }, data: { isCurrent: false } })
+  }
+
+  const newVersion = await prisma.resourceVersion.create({
+    data: {
+      resourceId,
+      version,
+      changelog,
+      isCurrent: true,
+    },
+  })
+
+  await prisma.resourceEvent.create({
+    data: {
+      resourceId,
+      eventType: 'VERSION_CREATED',
+      actorType: actorId ? 'USER' : 'SYSTEM',
+      actorId,
+      metadata: JSON.stringify({ version }),
+    },
+  })
+
+  return newVersion
 }
 
 /**
@@ -818,39 +815,41 @@ export async function attachFileToResource(
     throw new Error(`Resource not found (id: ${resourceId}).`)
   }
 
-  return prisma.$transaction(async (tx) => {
-    if (fileMeta.isPrimary) {
-      await tx.resourceFile.updateMany({
-        where: { resourceId },
-        data: { isPrimary: false },
-      })
+  // Neon HTTP driver has no transaction support: run the writes sequentially.
+  if (fileMeta.isPrimary) {
+    const primaryFiles = await prisma.resourceFile.findMany({
+      where: { resourceId, isPrimary: true },
+      select: { id: true },
+    })
+    for (const { id } of primaryFiles) {
+      await prisma.resourceFile.update({ where: { id }, data: { isPrimary: false } })
     }
+  }
 
-    const file = await tx.resourceFile.create({
-      data: {
-        resourceId,
-        versionId: fileMeta.versionId,
-        originalFilename: fileMeta.originalFilename,
-        storageKey: fileMeta.storageKey,
-        mimeType: fileMeta.mimeType,
-        fileSize: fileMeta.fileSize,
-        checksum: fileMeta.checksum,
-        isPrimary: fileMeta.isPrimary ?? true,
-      },
-    })
-
-    await tx.resourceEvent.create({
-      data: {
-        resourceId,
-        eventType: 'FILE_ATTACHED',
-        actorType: actorId ? 'USER' : 'SYSTEM',
-        actorId,
-        metadata: JSON.stringify({ filename: fileMeta.originalFilename, storageKey: fileMeta.storageKey }),
-      },
-    })
-
-    return file
+  const file = await prisma.resourceFile.create({
+    data: {
+      resourceId,
+      versionId: fileMeta.versionId,
+      originalFilename: fileMeta.originalFilename,
+      storageKey: fileMeta.storageKey,
+      mimeType: fileMeta.mimeType,
+      fileSize: fileMeta.fileSize,
+      checksum: fileMeta.checksum,
+      isPrimary: fileMeta.isPrimary ?? true,
+    },
   })
+
+  await prisma.resourceEvent.create({
+    data: {
+      resourceId,
+      eventType: 'FILE_ATTACHED',
+      actorType: actorId ? 'USER' : 'SYSTEM',
+      actorId,
+      metadata: JSON.stringify({ filename: fileMeta.originalFilename, storageKey: fileMeta.storageKey }),
+    },
+  })
+
+  return file
 }
 
 /**

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
 import { ArticleImage } from '@/components/blog/ArticleImage'
 import Link from 'next/link'
 import {
@@ -9,14 +8,11 @@ import {
   ChevronDown,
   ChevronRight,
   Calendar,
-  Mail,
 } from 'lucide-react'
-import { type Article, type ArticleAuthor } from '@/data/articles'
-import { IconX, IconLinkedIn } from '@/components/common/SocialIcons'
+import { type Article } from '@/data/articles'
 
 interface BlogSidebarProps {
   currentCategorySlug?: string
-  author: ArticleAuthor
   recentArticles: Article[]
 }
 
@@ -40,7 +36,6 @@ const popularTagsList = [
 
 export function BlogSidebar({
   currentCategorySlug,
-  author,
   recentArticles,
 }: BlogSidebarProps) {
   const [searchQuery, setSearchQuery] = useState('')
@@ -49,8 +44,6 @@ export function BlogSidebar({
     e.preventDefault()
     // User requested: "ignore search for now we will make search functionality complete after"
   }
-
-  const authorAvatar = author.avatar || '/images/author-elena.webp'
 
   return (
     <aside className="space-y-6 sm:space-y-7" aria-label="Blog Sidebar">
@@ -103,7 +96,7 @@ export function BlogSidebar({
             return (
               <Link
                 key={cat.name}
-                href={`/blog?topic=${cat.slug}`}
+                href={`/articles?topic=${cat.slug}`}
                 className="w-full bg-white hover:bg-slate-50 text-slate-700 hover:text-brand-sky border border-slate-200/90 hover:border-brand-sky text-xs sm:text-sm px-4 py-3 rounded-xl flex items-center justify-between transition-all shadow-2xs group"
               >
                 <span className="font-medium group-hover:text-brand-sky transition-colors">
@@ -143,7 +136,7 @@ export function BlogSidebar({
                 </div>
                 <h4 className="font-semibold text-xs sm:text-[13px] text-slate-800 group-hover:text-brand-sky transition-colors line-clamp-2 leading-snug">
                   <Link
-                    href={`/blog/${post.slug}`}
+                    href={`/articles/${post.slug}`}
                     className="focus-visible:outline-none focus-visible:underline"
                   >
                     {post.title}
@@ -152,64 +145,6 @@ export function BlogSidebar({
               </div>
             </article>
           ))}
-        </div>
-      </div>
-
-      {/* 4. Our Author Widget matching screenshot */}
-      <div className="rounded-2xl bg-slate-50/80 border border-slate-200/80 p-5 sm:p-6 shadow-2xs text-center">
-        <h3 className="font-bold text-base sm:text-lg text-slate-900 tracking-tight pb-3 mb-4 border-b border-slate-200/70 text-left">
-          Our Author
-        </h3>
-
-        {/* Circular Avatar */}
-        <div className="relative size-20 rounded-full overflow-hidden bg-slate-200 mx-auto ring-4 ring-white shadow-sm border border-slate-200">
-          <Image
-            src={authorAvatar}
-            alt={author.name}
-            fill
-            sizes="80px"
-            className="object-cover"
-          />
-        </div>
-
-        <h4 className="font-bold text-base text-slate-900 mt-3 leading-tight">
-          {author.name}
-        </h4>
-        <p className="text-xs font-semibold text-brand-sky uppercase tracking-wider mt-1">
-          {author.role}
-        </p>
-
-        <p className="text-xs text-slate-500 leading-relaxed mt-2.5 max-w-xs mx-auto line-clamp-3">
-          {author.bio}
-        </p>
-
-        {/* Social Links */}
-        <div className="flex items-center justify-center gap-3 mt-4 pt-3 border-t border-slate-200/70 text-slate-500">
-          <a
-            href="https://twitter.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="X / Twitter"
-            className="p-1.5 rounded-lg hover:text-brand-sky transition-colors"
-          >
-            <IconX className="size-4" />
-          </a>
-          <a
-            href="https://linkedin.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="p-1.5 rounded-lg hover:text-brand-sky transition-colors"
-          >
-            <IconLinkedIn className="size-4" />
-          </a>
-          <a
-            href="mailto:editorial@supplyintelligence.com"
-            aria-label="Email"
-            className="p-1.5 rounded-lg hover:text-brand-sky transition-colors"
-          >
-            <Mail className="size-4" />
-          </a>
         </div>
       </div>
 
@@ -223,7 +158,7 @@ export function BlogSidebar({
           {popularTagsList.map((tag) => (
             <Link
               key={tag.label}
-              href={`/blog?topic=${currentCategorySlug || 'procurement'}`}
+              href={`/articles?topic=${currentCategorySlug || 'procurement'}`}
               className={`text-xs px-3 py-1.5 rounded-lg transition-all ${
                 tag.featured
                   ? 'bg-brand-sky text-white hover:bg-brand-sky-hover shadow-2xs font-semibold'

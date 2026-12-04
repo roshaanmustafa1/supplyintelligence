@@ -20,7 +20,7 @@ export function HeroSection() {
             </p>
             <div className="mt-8">
               <Link
-                href="/blog"
+                href="/articles"
                 className="group inline-flex items-center justify-center gap-2 bg-brand-sky px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky"
               >
                 <span>Explore Articles</span>

@@ -125,7 +125,7 @@ export function EditorialContributors() {
                   Latest Research
                 </span>
                 <Link
-                  href={`/blog/${person.recentArticleSlug}`}
+                  href={`/articles/${person.recentArticleSlug}`}
                   className="group/link flex items-start justify-between gap-2 text-xs text-slate-700 font-medium hover:text-brand-sky transition-colors leading-snug"
                 >
                   <span className="line-clamp-2">{person.recentArticleTitle}</span>

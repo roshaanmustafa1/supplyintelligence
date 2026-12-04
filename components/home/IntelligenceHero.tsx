@@ -21,7 +21,7 @@ export function IntelligenceHero({ article }: { article?: Article }) {
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-brand-sky">Ideas. Context. Perspective.</p>
             <h1 id="intelligence-hero-heading" className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">The Intelligence Edit</h1>
           </div>
-          <Link href="/blog" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 transition-colors hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky">
+          <Link href="/articles" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 transition-colors hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky">
             Explore the journal <ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
@@ -37,10 +37,10 @@ export function IntelligenceHero({ article }: { article?: Article }) {
                 <span className="text-slate-500">{article.readingTime}</span>
               </div>
               <h3 className="max-w-3xl text-2xl font-semibold leading-[1.25] tracking-tight text-slate-950 sm:text-3xl xl:text-4xl">
-                <Link href={`/blog/${article.slug}`} className="transition-colors hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky">{article.title}</Link>
+                <Link href={`/articles/${article.slug}`} className="transition-colors hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky">{article.title}</Link>
               </h3>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">{article.excerpt}</p>
-              <Link href={`/blog/${article.slug}`} className="group mt-6 inline-flex items-center gap-3 bg-brand-sky px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky focus-visible:ring-offset-2">
+              <Link href={`/articles/${article.slug}`} className="group mt-6 inline-flex items-center gap-3 bg-brand-sky px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky focus-visible:ring-offset-2">
                 Read the story <ArrowRight className="size-4 transition-transform motion-safe:group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             </div>
@@ -49,7 +49,7 @@ export function IntelligenceHero({ article }: { article?: Article }) {
             <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Beyond the headlines</p>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
               {spotlights.map((spotlight) => (
-                <Link key={spotlight.slug} href={`/blog?topic=${spotlight.slug}`} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky focus-visible:ring-offset-4">
+                <Link key={spotlight.slug} href={`/articles?topic=${spotlight.slug}`} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky focus-visible:ring-offset-4">
                   <div className="relative mb-3 aspect-[16/6] overflow-hidden bg-slate-100">
                     <Image src={spotlight.image} alt="" fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 30vw" className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
                   </div>
@@ -61,9 +61,6 @@ export function IntelligenceHero({ article }: { article?: Article }) {
                 </Link>
               ))}
             </div>
-            <Link href="/topics" className="mt-6 flex items-center justify-between gap-4 border-t border-slate-200 pt-4 text-xs font-semibold text-slate-700 transition-colors hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky">
-              Find your area of interest <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
           </aside>
         </div>
       </Container>

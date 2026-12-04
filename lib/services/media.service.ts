@@ -19,10 +19,11 @@ export async function updateMediaAsset(id: string, data: UpdateMediaInput) {
 }
 
 export async function deleteMediaAsset(id: string) {
-  return prisma.$transaction([
-    prisma.mediaUsage.deleteMany({ where: { assetId: id } }),
-    prisma.mediaAsset.delete({ where: { id } }),
-  ])
+  // Neon HTTP driver has no transaction support (not even the array form):
+  // run the writes sequentially.
+  const usages = await prisma.mediaUsage.deleteMany({ where: { assetId: id } })
+  const asset = await prisma.mediaAsset.delete({ where: { id } })
+  return [usages, asset] as const
 }
 
 /**

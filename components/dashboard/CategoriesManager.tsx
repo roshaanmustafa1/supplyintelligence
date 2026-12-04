@@ -351,7 +351,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                 </button>
               </div>
               <a
-                href={`/blog?category=${cat.slug}`}
+                href={`/articles?category=${cat.slug}`}
                 target="_blank"
                 rel="noreferrer"
                 className="text-brand-blue hover:underline font-semibold"
