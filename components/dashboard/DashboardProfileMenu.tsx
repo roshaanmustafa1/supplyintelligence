@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Menu } from '@base-ui/react/menu'
 import { signOut } from 'next-auth/react'
-import { ChevronDown, History, LogOut, Settings, Users } from 'lucide-react'
+import { ChevronDown, LogOut, Settings, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { dashboardAvatar, dashboardHeaderControl, dashboardMenuItem } from './dashboard-styles'
 
@@ -18,7 +18,6 @@ interface DashboardProfileMenuProps {
 const accountLinks = [
   { label: 'Settings', href: '/dashboard/settings', icon: Settings },
   { label: 'User Management', href: '/dashboard/users', icon: Users },
-  { label: 'Activity & Audit', href: '/dashboard/activity', icon: History },
 ]
 
 export function DashboardProfileMenu({ user }: DashboardProfileMenuProps) {
