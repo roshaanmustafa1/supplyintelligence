@@ -183,7 +183,7 @@ jobs:
         run: |
           ssh -p "$WHM_PORT" -o StrictHostKeyChecking=yes \
             "$WHM_USER@$WHM_HOST" <<'EOF'
-          for p in "" "blog" "contact"; do
+          for p in "" "articles" "contact"; do
             code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "https://supplyintelligence.org/$p")
             echo "$code /$p"
             [ "$code" = "200" ] || exit 1
