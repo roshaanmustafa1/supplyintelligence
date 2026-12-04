@@ -1,6 +1,6 @@
 import { type Article } from '@/data/articles'
 import { ArticleCard } from '@/components/blog/ArticleCard'
-import { Stagger, StaggerItem } from '@/components/common/Reveal'
+import { Reveal } from '@/components/common/Reveal'
 import { cn } from '@/lib/utils'
 
 interface ArticleGridProps {
@@ -27,21 +27,30 @@ export function ArticleGrid({
     )
   }
 
+  // Each card reveals independently so cards added later (e.g. via "Load More")
+  // animate in on their own instead of staying hidden under an already-played parent animation.
   return (
-    <Stagger
+    <div
       className={cn(
         'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3',
         className
       )}
     >
       {articles.map((article, index) => (
-        <StaggerItem key={article.slug} className="grid">
+        <Reveal
+          key={article.slug}
+          className="grid"
+          delay={(index % 3) * 0.12}
+          duration={0.9}
+          distance={24}
+          amount={0.05}
+        >
           <ArticleCard
             article={article}
             priorityImage={priorityFirst && index === 0}
           />
-        </StaggerItem>
+        </Reveal>
       ))}
-    </Stagger>
+    </div>
   )
 }

@@ -206,7 +206,7 @@ export function BlogFilter({
                   </div>
 
                   <h2 className="mb-4 text-2xl font-semibold leading-tight tracking-tight text-white transition-colors group-hover:text-sky-300 sm:text-3xl lg:text-4xl">
-                    <Link href={`/blog/${leadArticle.slug}`}>
+                    <Link href={`/articles/${leadArticle.slug}`}>
                       {leadArticle.title}
                     </Link>
                   </h2>
@@ -226,7 +226,7 @@ export function BlogFilter({
                   </div>
 
                   <Link
-                    href={`/blog/${leadArticle.slug}`}
+                    href={`/articles/${leadArticle.slug}`}
                     className="group/link inline-flex items-center gap-2 rounded-xl bg-brand-sky px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white hover:text-slate-950"
                   >
                     <span>Read Lead Story</span>
@@ -236,7 +236,7 @@ export function BlogFilter({
               </div>
 
               <Link
-                href={`/blog/${leadArticle.slug}`}
+                href={`/articles/${leadArticle.slug}`}
                 className="relative block min-h-[300px] overflow-hidden border-t border-white/10 bg-slate-800 sm:min-h-[380px] lg:min-h-full lg:border-l lg:border-t-0"
               >
                 <Image

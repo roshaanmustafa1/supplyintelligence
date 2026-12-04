@@ -52,7 +52,7 @@ export function ArticleMetaBar({
 
       {/* Category / Topic */}
       <Link
-        href={`/blog?topic=${categorySlug}`}
+        href={`/articles?topic=${categorySlug}`}
         className="flex items-center gap-1.5 text-slate-600 hover:text-brand-sky transition-colors"
       >
         <Tag className="size-3.5 text-brand-sky" />

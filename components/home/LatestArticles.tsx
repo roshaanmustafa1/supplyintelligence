@@ -21,7 +21,7 @@ export function LatestArticles({ articles }: LatestArticlesProps) {
             </h2>
           </div>
           <Link
-            href="/blog"
+            href="/articles"
             className="group inline-flex items-center gap-1 text-sm font-semibold text-brand-sky hover:text-slate-950"
           >
             <span>View All Articles</span>

@@ -95,7 +95,7 @@ export function ExecutiveDeepDive() {
             {/* CTAs */}
             <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-slate-100">
               <Link
-                href="/blog/resilient-freight-corridors-global-bottlenecks"
+                href="/articles/resilient-freight-corridors-global-bottlenecks"
                 className="group inline-flex items-center justify-center gap-2 bg-brand-sky px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky"
               >
                 <FileText className="size-4" />

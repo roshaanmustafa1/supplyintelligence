@@ -17,7 +17,7 @@ export function RelatedArticles({ articles }: RelatedArticlesProps) {
           eyebrow="Further Reading"
           title="Related Intelligence"
           description="Explore related perspectives and operational frameworks across our editorial index."
-          actionHref="/blog"
+          actionHref="/articles"
           actionLabel="View All Articles"
           className="mb-8"
         />

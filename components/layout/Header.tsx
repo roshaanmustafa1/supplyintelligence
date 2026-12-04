@@ -17,9 +17,8 @@ export function Header({ searchArticles }: { searchArticles: SearchArticle[] }) 
 
   const navItems = [
     { label: 'Home', href: '/' },
-    { label: 'Articles', href: '/blog' },
+    { label: 'Articles', href: '/articles' },
     { label: 'Artifacts & Templates', href: '/artifacts' },
-    { label: 'Topics', href: '/topics' },
     { label: 'Contact', href: '/contact' },
   ]
 

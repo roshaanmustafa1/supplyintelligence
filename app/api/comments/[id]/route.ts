@@ -21,7 +21,7 @@ export async function PATCH(request: Request, { params }: RouteProps) {
     }
     const slug = await getCommentArticleSlug(id)
     const updated = await setCommentStatus(id, body.status)
-    if (slug) revalidatePath(`/blog/${slug}`)
+    if (slug) revalidatePath(`/articles/${slug}`)
     return NextResponse.json(updated)
   } catch (error) {
     console.error('Error updating comment:', error)
@@ -39,7 +39,7 @@ export async function DELETE(_request: Request, { params }: RouteProps) {
   try {
     const slug = await getCommentArticleSlug(id)
     await deleteComment(id)
-    if (slug) revalidatePath(`/blog/${slug}`)
+    if (slug) revalidatePath(`/articles/${slug}`)
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Error deleting comment:', error)

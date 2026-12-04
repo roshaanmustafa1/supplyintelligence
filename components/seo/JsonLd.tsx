@@ -38,7 +38,7 @@ export function WebSiteJsonLd({ url = 'https://supplyintelligence.com' }: WebSit
       '@type': 'SearchAction',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: `${url}/blog?q={search_term_string}`,
+        urlTemplate: `${url}/articles?q={search_term_string}`,
       },
       'query-input': 'required name=search_term_string',
     },
@@ -61,7 +61,7 @@ export function ArticleJsonLd({
   article,
   url = 'https://supplyintelligence.com',
 }: ArticleJsonLdProps) {
-  const articleUrl = `${url}/blog/${article.slug}`
+  const articleUrl = `${url}/articles/${article.slug}`
   const imageUrl = article.image.startsWith('http')
     ? article.image
     : `${url}${article.image}`
@@ -111,13 +111,13 @@ export function ArticleJsonLd({
         '@type': 'ListItem',
         position: 2,
         name: 'Articles',
-        item: `${url}/blog`,
+        item: `${url}/articles`,
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: article.category,
-        item: `${url}/blog?topic=${article.categorySlug}`,
+        item: `${url}/articles?topic=${article.categorySlug}`,
       },
       {
         '@type': 'ListItem',

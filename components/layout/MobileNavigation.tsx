@@ -52,9 +52,8 @@ export function MobileNavigation({ onOpenSearch }: MobileNavigationProps) {
 
   const navLinks = [
     { label: 'Home', href: '/' },
-    { label: 'Articles', href: '/blog' },
+    { label: 'Articles', href: '/articles' },
     { label: 'Artifacts & Templates', href: '/artifacts' },
-    { label: 'Topics', href: '/topics' },
     { label: 'Contact', href: '/contact' },
   ]
 

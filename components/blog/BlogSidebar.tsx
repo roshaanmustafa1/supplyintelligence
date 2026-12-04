@@ -103,7 +103,7 @@ export function BlogSidebar({
             return (
               <Link
                 key={cat.name}
-                href={`/blog?topic=${cat.slug}`}
+                href={`/articles?topic=${cat.slug}`}
                 className="w-full bg-white hover:bg-slate-50 text-slate-700 hover:text-brand-sky border border-slate-200/90 hover:border-brand-sky text-xs sm:text-sm px-4 py-3 rounded-xl flex items-center justify-between transition-all shadow-2xs group"
               >
                 <span className="font-medium group-hover:text-brand-sky transition-colors">
@@ -143,7 +143,7 @@ export function BlogSidebar({
                 </div>
                 <h4 className="font-semibold text-xs sm:text-[13px] text-slate-800 group-hover:text-brand-sky transition-colors line-clamp-2 leading-snug">
                   <Link
-                    href={`/blog/${post.slug}`}
+                    href={`/articles/${post.slug}`}
                     className="focus-visible:outline-none focus-visible:underline"
                   >
                     {post.title}
@@ -223,7 +223,7 @@ export function BlogSidebar({
           {popularTagsList.map((tag) => (
             <Link
               key={tag.label}
-              href={`/blog?topic=${currentCategorySlug || 'procurement'}`}
+              href={`/articles?topic=${currentCategorySlug || 'procurement'}`}
               className={`text-xs px-3 py-1.5 rounded-lg transition-all ${
                 tag.featured
                   ? 'bg-brand-sky text-white hover:bg-brand-sky-hover shadow-2xs font-semibold'

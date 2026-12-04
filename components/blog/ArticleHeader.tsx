@@ -41,7 +41,7 @@ export function ArticleHeader({ article }: ArticleHeaderProps) {
           </li>
           <li>
             <Link
-              href="/blog"
+              href="/articles"
               className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-xs"
             >
               Articles
@@ -52,7 +52,7 @@ export function ArticleHeader({ article }: ArticleHeaderProps) {
           </li>
           <li>
             <Link
-              href={`/blog?topic=${article.categorySlug}`}
+              href={`/articles?topic=${article.categorySlug}`}
               className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-xs"
             >
               {article.category}
