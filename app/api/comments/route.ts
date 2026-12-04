@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     }
 
     await createPublicComment({ articleId: article.id, authorName: name, authorEmail: email, body: text })
-    revalidatePath(`/blog/${slug}`)
+    revalidatePath(`/articles/${slug}`)
     return NextResponse.json({ success: true }, { status: 201 })
   } catch (error) {
     console.error('Error submitting comment:', error)

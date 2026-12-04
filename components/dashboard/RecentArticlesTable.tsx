@@ -154,7 +154,7 @@ export function RecentArticlesTable({ articles }: RecentArticlesTableProps) {
                     <td className="py-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <Link
-                          href={`/blog/${article.slug}`}
+                          href={`/articles/${article.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex size-7 items-center justify-center rounded-md text-dashboard-muted-foreground hover:bg-dashboard-accent hover:text-dashboard-foreground"

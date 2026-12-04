@@ -36,7 +36,7 @@ export function ArticleCard({
         />
 
         <Link
-          href={`/blog?topic=${article.categorySlug}`}
+          href={`/articles?topic=${article.categorySlug}`}
           className="absolute bottom-3 left-3 z-10 rounded-full border border-white/15 bg-slate-950/70 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300 backdrop-blur-sm transition-colors hover:border-sky-400/60 hover:text-white"
         >
           {article.category}
@@ -51,7 +51,7 @@ export function ArticleCard({
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <h3 className="mb-3 text-xl font-semibold leading-snug tracking-tight text-white transition-colors group-hover:text-sky-300 line-clamp-2">
           <Link
-            href={`/blog/${article.slug}`}
+            href={`/articles/${article.slug}`}
             className="rounded-xs focus-visible:outline-none after:absolute after:inset-0 after:z-0 after:content-['']"
           >
             {article.title}

@@ -39,7 +39,7 @@ export function ArticleTagsShare({ tags, categorySlug, title }: ArticleTagsShare
             return (
               <Link
                 key={tag}
-                href={`/blog?topic=${categorySlug}`}
+                href={`/articles?topic=${categorySlug}`}
                 className={`text-xs px-3 py-1.5 rounded-lg transition-all font-medium ${
                   isFeatured
                     ? 'bg-brand-sky text-white hover:bg-brand-sky-hover shadow-2xs font-semibold'

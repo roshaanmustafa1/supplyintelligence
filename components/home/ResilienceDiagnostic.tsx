@@ -231,7 +231,7 @@ export function ResilienceDiagnostic() {
 
               <div className="mt-6 pt-4 border-t border-slate-200">
                 <Link
-                  href={`/blog/${bottleneckLabels[bottleneck].targetSlug}`}
+                  href={`/articles/${bottleneckLabels[bottleneck].targetSlug}`}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-brand-sky hover:bg-brand-sky-hover py-2.5 px-4 text-xs font-semibold text-white shadow-2xs transition-colors"
                 >
                   <span>Read Recommended Playbook</span>

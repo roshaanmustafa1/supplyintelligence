@@ -29,12 +29,12 @@ export async function generateMetadata({
     }
   }
 
-  const url = `https://supplyintelligence.com/blog/${article.slug}`
+  const url = `https://supplyintelligence.com/articles/${article.slug}`
 
   return {
     title: article.seoTitle || `${article.title} | Supply Intelligence`,
     description: article.seoDescription || article.excerpt,
-    alternates: { canonical: `/blog/${article.slug}` },
+    alternates: { canonical: `/articles/${article.slug}` },
     keywords: article.tags,
     authors: [{ name: article.author.name }],
     openGraph: {

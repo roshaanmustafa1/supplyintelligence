@@ -270,7 +270,7 @@ export function ArticlesManager({
       cell: (article) => (
         <div className="flex items-center justify-end gap-1.5">
           <Link
-            href={`/blog/${article.slug}`}
+            href={`/articles/${article.slug}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex size-7 items-center justify-center rounded-lg text-dashboard-muted-foreground transition-colors hover:bg-dashboard-accent hover:text-dashboard-foreground"

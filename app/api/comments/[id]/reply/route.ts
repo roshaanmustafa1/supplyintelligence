@@ -32,7 +32,7 @@ export async function POST(request: Request, { params }: RouteProps) {
     })
     if (!reply) return NextResponse.json({ error: 'Comment not found' }, { status: 404 })
     const slug = await getCommentArticleSlug(id)
-    if (slug) revalidatePath(`/blog/${slug}`)
+    if (slug) revalidatePath(`/articles/${slug}`)
     return NextResponse.json(reply, { status: 201 })
   } catch (error) {
     console.error('Error replying to comment:', error)

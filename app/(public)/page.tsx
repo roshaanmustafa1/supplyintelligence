@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import { getLatestArticles } from '@/lib/articles'
 import { IntelligenceHero } from '@/components/home/IntelligenceHero'
 import { LatestArticles } from '@/components/home/LatestArticles'
-import { StrategicToolkits } from '@/components/home/StrategicToolkits'
-import { IndustryCaseStudies } from '@/components/home/IndustryCaseStudies'
+import { FocusAreas } from '@/components/home/FocusAreas'
+import { InsightToAction } from '@/components/home/InsightToAction'
+import { ArticlesAndTemplates } from '@/components/home/ArticlesAndTemplates'
 import { Reveal } from '@/components/common/Reveal'
 import { NewsletterSection } from '@/components/home/NewsletterSection'
 
@@ -24,10 +25,13 @@ export default async function HomePage() {
           <LatestArticles articles={latestArticles} />
         </Reveal>
         <Reveal>
-          <StrategicToolkits />
+          <FocusAreas />
         </Reveal>
         <Reveal>
-          <IndustryCaseStudies />
+          <InsightToAction />
+        </Reveal>
+        <Reveal>
+          <ArticlesAndTemplates />
         </Reveal>
         <Reveal>
           <NewsletterSection />
