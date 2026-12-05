@@ -9,11 +9,18 @@ export function ArticleImage({ src, fill, className, ...props }: ArticleImagePro
     ? (imageMetadata as Record<string, { width: number; height: number }>)[src]
     : undefined
 
+  // Uploaded images live under /uploads/ and are already WebP. The production
+  // image optimiser (sharp) rejects some cwebp-produced files as "not a valid
+  // image", so serve uploads directly instead of optimising them.
+  const skipOptimiser =
+    typeof src === 'string' && src.startsWith('/uploads/')
+
   return (
     <Image
       {...props}
       src={src}
       fill={fill}
+      unoptimized={skipOptimiser}
       {...(!fill && { width: dimensions?.width || 1280, height: dimensions?.height || 720 })}
       className={cn(fill ? 'object-contain' : 'block h-auto w-full', className)}
     />
