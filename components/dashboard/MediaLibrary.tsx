@@ -107,6 +107,9 @@ export function MediaLibrary({ initialAssets }: MediaLibraryProps) {
                 alt={asset.altText ?? asset.originalName}
                 fill
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
+                // Uploaded images (/uploads/...) are cwebp-produced WebP files the
+                // Next.js optimiser cannot decode (400); serve them directly.
+                unoptimized={asset.url.startsWith('/uploads/')}
               />
             </div>
 
