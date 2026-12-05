@@ -244,6 +244,9 @@ export function BlogFilter({
                   alt={leadArticle.imageAlt || leadArticle.title}
                   fill
                   priority
+                  // Uploaded images (/uploads/) are already WebP; the production
+                  // optimiser rejects some cwebp-produced files, so serve them directly.
+                  unoptimized={leadArticle.image.startsWith('/uploads/')}
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="transition-transform duration-500 ease-out group-hover:scale-103"
                 />
