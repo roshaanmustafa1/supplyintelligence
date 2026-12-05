@@ -198,6 +198,9 @@ export function ArticlesManager({
                 fill
                 sizes="40px"
                 className="object-cover"
+                // Uploaded images (/uploads/...) are cwebp-produced WebP files the
+                // Next.js optimiser cannot decode (400); serve them directly.
+                unoptimized={article.featuredImage.startsWith('/uploads/')}
               />
             ) : (
               <FileText className="size-4" />
