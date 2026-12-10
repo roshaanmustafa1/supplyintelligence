@@ -1,6 +1,31 @@
 import { NextResponse } from 'next/server'
-import { checkRole } from '@/lib/authorization'
-import { createUser, canManageRole, isRole } from '@/lib/services/user.service'
+import { checkAuth, checkRole } from '@/lib/authorization'
+import { listUsers, createUser, canManageRole, isRole } from '@/lib/services/user.service'
+
+export async function GET() {
+  const auth = await checkAuth()
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.error }, { status: 401 })
+  }
+
+  // Author picker for the dashboard article editor. Only the fields the
+  // picker needs; never expose password hashes or other internals.
+  const users = await listUsers()
+  return NextResponse.json(
+    users.map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      role: u.role,
+      isActive: u.isActive,
+    })),
+    {
+      headers: {
+        'Cache-Control': 'private, no-cache, no-store, max-age=0, must-revalidate',
+      },
+    }
+  )
+}
 
 export async function POST(request: Request) {
   const auth = await checkRole('ADMIN')

@@ -43,6 +43,9 @@ export default async function EditArticlePage({ params }: EditArticlePageProps) 
         readingTimeMinutes: article.readingTimeMinutes,
         tags: tagNames,
         isAiGenerated: article.isAiGenerated,
+        authorId: article.authorId,
+        // Serialised for the client component; the editor only needs the date.
+        publishedAt: article.publishedAt ? article.publishedAt.toISOString() : null,
       }}
       categories={categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug }))}
     />

@@ -38,6 +38,8 @@ export interface CreateArticleInput {
   wordCount?: number
   tags?: string[]
   authorId: string
+  /** Explicit publish date (used when status is PUBLISHED). Defaults to now. */
+  publishedAt?: Date
   isAiGenerated?: boolean
 }
 
@@ -271,7 +273,8 @@ export async function createArticle(input: CreateArticleInput) {
     data: {
       ...data,
       slug,
-      publishedAt: input.status === 'PUBLISHED' ? new Date() : undefined,
+      publishedAt:
+        input.status === 'PUBLISHED' ? (input.publishedAt ?? new Date()) : undefined,
     },
   })
 
@@ -336,8 +339,14 @@ export async function updateArticle(input: UpdateArticleInput, editorUserId?: st
     data.slug = data.slug.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
   }
 
-  // Handle publishedAt transition
-  if (data.status === 'PUBLISHED' && existing.status !== 'PUBLISHED' && !existing.publishedAt) {
+  // Handle publishedAt transition. An explicit publishedAt from the editor
+  // (e.g. correcting a backdated publish date) wins over the default now.
+  if (
+    data.status === 'PUBLISHED' &&
+    existing.status !== 'PUBLISHED' &&
+    !existing.publishedAt &&
+    !data.publishedAt
+  ) {
     data.publishedAt = new Date()
   }
 
