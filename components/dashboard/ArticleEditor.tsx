@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -30,6 +30,14 @@ interface CategoryItem {
   slug: string
 }
 
+interface AuthorItem {
+  id: string
+  name: string | null
+  email: string
+  role: string
+  isActive: boolean
+}
+
 interface ArticleEditorProps {
   initialData?: {
     id?: string
@@ -50,6 +58,8 @@ interface ArticleEditorProps {
     readingTimeMinutes?: number | null
     tags?: string[]
     isAiGenerated?: boolean
+    authorId?: string | null
+    publishedAt?: string | null
   }
   categories: CategoryItem[]
   isNew?: boolean
@@ -115,10 +125,41 @@ export function ArticleEditor({
   const [secondaryKeywords, setSecondaryKeywords] = useState(initialData?.secondaryKeywords || '')
   const [tagsInput, setTagsInput] = useState(initialData?.tags?.join(', ') || 'Supply Chain, Strategy')
   const [readingTime, setReadingTime] = useState(initialData?.readingTimeMinutes || 6)
+  const [authors, setAuthors] = useState<AuthorItem[]>([])
+  const [authorId, setAuthorId] = useState(initialData?.authorId || '')
+  // Date shown in the publish-date input (yyyy-MM-dd). Defaults to the
+  // article's publish date, or today for a new article.
+  const [publishDate, setPublishDate] = useState(() =>
+    initialData?.publishedAt ? initialData.publishedAt.slice(0, 10) : new Date().toISOString().slice(0, 10)
+  )
 
   const [viewMode, setViewMode] = useState<'edit' | 'html' | 'preview'>('edit')
   const [isSaving, setIsSaving] = useState(false)
   const [saveMessage, setSaveMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/users')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: AuthorItem[]) => {
+        if (cancelled || !Array.isArray(data)) return
+        setAuthors(data)
+        // New articles default to the site's AUTHOR-role account (Raza),
+        // not the logged-in admin, so the byline is right from the start.
+        if (isNew && !initialData?.authorId) {
+          const defaultAuthor =
+            data.find((a) => a.role === 'AUTHOR' && a.isActive) ||
+            data.find((a) => a.isActive)
+          if (defaultAuthor) setAuthorId(defaultAuthor.id)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+    // Run once on mount; the default only applies to new articles.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   function autoGenerateSlug() {
     if (!title) return
@@ -162,6 +203,11 @@ export function ArticleEditor({
       secondaryKeywords,
       readingTimeMinutes: readingTime,
       tags: tagsArray,
+      // Only send an author when one is picked; otherwise the server keeps
+      // the logged-in user (create) or the current author (update).
+      ...(authorId ? { authorId } : {}),
+      // Noon UTC keeps the chosen date the same in UTC and PKT.
+      ...(publishDate ? { publishedAt: new Date(`${publishDate}T12:00:00Z`).toISOString() } : {}),
     }
 
     try {
@@ -551,6 +597,38 @@ export function ArticleEditor({
                 <option value="PUBLISHED">Published</option>
                 <option value="ARCHIVED">Archived</option>
               </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-dashboard-muted-foreground mb-1">
+                Author (byline)
+              </label>
+              <select
+                value={authorId}
+                onChange={(e) => setAuthorId(e.target.value)}
+                className="w-full rounded-xl border border-dashboard-input bg-dashboard-background px-3 py-2 text-sm text-dashboard-foreground focus:border-brand-blue focus:outline-none"
+              >
+                {authors.length === 0 && <option value="">Loading authors…</option>}
+                {authors.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name || a.email}
+                    {a.role === 'AUTHOR' ? '' : ` (${a.role.toLowerCase().replace('_', ' ')})`}
+                    {!a.isActive ? ' — inactive' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-dashboard-muted-foreground mb-1">
+                Publish date
+              </label>
+              <input
+                type="date"
+                value={publishDate}
+                onChange={(e) => setPublishDate(e.target.value)}
+                className="w-full rounded-xl border border-dashboard-input bg-dashboard-background px-3 py-2 text-sm text-dashboard-foreground focus:border-brand-blue focus:outline-none"
+              />
             </div>
 
             <div>
