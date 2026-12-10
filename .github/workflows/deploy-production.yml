@@ -147,6 +147,14 @@ jobs:
           flock -n 9 || { echo "deploy already running"; exit 1; }
           rm -rf "$APP/previous"
           mkdir -p "$APP/previous"
+          # Uploads live outside the deploy path (shared/uploads). On the
+          # first deploy with this change, copy the live runtime uploads
+          # there; later deploys reuse the shared dir. This stops deploys
+          # from deleting featured images (they are not in git).
+          if [ ! -d "$APP/../shared/uploads" ]; then
+            mkdir -p "$APP/../shared/uploads"
+            if [ -d "$APP/public/uploads" ]; then cp -a "$APP/public/uploads/." "$APP/../shared/uploads/"; fi
+          fi
           [ -f "$APP/server.js" ] && cp -a "$APP/server.js" "$APP/previous/"
           [ -d "$APP/.next" ] && cp -a "$APP/.next" "$APP/previous/"
           [ -d "$APP/public" ] && cp -a "$APP/public" "$APP/previous/"
@@ -156,6 +164,11 @@ jobs:
           rm -f "$APP/incoming.tar.gz"
           test -f "$APP/server.js" || { echo "server.js missing"; exit 1; }
           test -f "$APP/.next/BUILD_ID" || { echo "BUILD_ID missing"; exit 1; }
+          # Point public/uploads at the shared dir so the app keeps serving
+          # the same /uploads/... URLs and new uploads land outside the
+          # deploy path. Survives every deploy and rollback.
+          rm -rf "$APP/public/uploads"
+          ln -s "$APP/../shared/uploads" "$APP/public/uploads"
           printf '%s' "$TS" > "$APP/RELEASE_ID"
           if [ -f "$APP/shared/.env" ]; then ln -sf "$APP/shared/.env" "$APP/.env"; fi
           pkill -f "node server.js" || true
@@ -183,7 +196,7 @@ jobs:
         run: |
           ssh -p "$WHM_PORT" -o StrictHostKeyChecking=yes \
             "$WHM_USER@$WHM_HOST" <<'EOF'
-          for p in "" "blog" "contact"; do
+          for p in "" "articles" "contact"; do
             code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "https://supplyintelligence.org/$p")
             echo "$code /$p"
             [ "$code" = "200" ] || exit 1
