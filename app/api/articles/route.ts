@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { prisma } from '@/lib/db'
 import { getArticles, createArticle, sanitizeArticleResponse } from '@/lib/services/article.service'
 import { checkAuth } from '@/lib/authorization'
 
@@ -65,9 +66,33 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Title is required' }, { status: 400 })
     }
 
+    // The dashboard editor may pick a different display author (e.g. the
+    // site owner) instead of the logged-in admin account. Validate the id
+    // so a bad value fails here with a 400 instead of a 500.
+    let authorId = auth.userId
+    if (typeof body.authorId === 'string' && body.authorId) {
+      const author = await prisma.user.findUnique({
+        where: { id: body.authorId },
+        select: { id: true },
+      })
+      if (!author) {
+        return NextResponse.json({ error: 'Invalid author' }, { status: 400 })
+      }
+      authorId = body.authorId
+    }
+
+    // The editor may set an explicit publish date (e.g. backdating). Only
+    // used when the article is created as PUBLISHED; otherwise ignored.
+    let publishedAt: Date | undefined
+    if (typeof body.publishedAt === 'string' && body.publishedAt) {
+      const parsed = new Date(body.publishedAt)
+      if (!isNaN(parsed.getTime())) publishedAt = parsed
+    }
+
     const article = await createArticle({
       ...body,
-      authorId: auth.userId,
+      authorId,
+      publishedAt,
     })
 
     return NextResponse.json(sanitizeArticleResponse(article), { status: 201 })
