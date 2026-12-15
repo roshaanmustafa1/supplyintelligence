@@ -13,22 +13,57 @@ interface BlogFilterProps {
   initialArticles: Article[]
   topics: Topic[]
   initialTopicSlug?: string
+  initialTagSlug?: string
+  initialSearchQuery?: string
+}
+
+function slugifyTagName(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+function articleMatchesTopic(article: Article, topicSlug: string): boolean {
+  return (
+    article.categorySlug === topicSlug ||
+    (article.categorySlugs?.includes(topicSlug) ?? false)
+  )
+}
+
+function articleMatchesTag(article: Article, tagSlug: string): boolean {
+  if (article.tagLinks && article.tagLinks.length > 0) {
+    return article.tagLinks.some((tag) => tag.slug === tagSlug)
+  }
+  return article.tags.some((name) => slugifyTagName(name) === tagSlug)
 }
 
 export function BlogFilter({
   initialArticles,
   topics,
   initialTopicSlug = 'all',
+  initialTagSlug = '',
+  initialSearchQuery = '',
 }: BlogFilterProps) {
   const [selectedTopic, setSelectedTopic] = useState<string>(initialTopicSlug)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedTag, setSelectedTag] = useState<string>(initialTagSlug)
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery)
   const [visibleCount, setVisibleCount] = useState(7)
 
-  // Filter articles based on selected topic and search query
+  // Hide categories with no published articles; keep the selected one
+  // visible so a direct link to an empty category can still be cleared.
+  const visibleTopics = topics.filter(
+    (topic) => topic.articleCount > 0 || topic.slug === selectedTopic
+  )
+
+  // Filter articles based on selected topic, tag and search query
   const filteredArticles = useMemo(() => {
     return initialArticles.filter((article) => {
       const matchesTopic =
-        selectedTopic === 'all' || article.categorySlug === selectedTopic
+        selectedTopic === 'all' || articleMatchesTopic(article, selectedTopic)
+
+      const matchesTag = !selectedTag || articleMatchesTag(article, selectedTag)
 
       const query = searchQuery.trim().toLowerCase()
       const matchesQuery =
@@ -38,11 +73,12 @@ export function BlogFilter({
         article.category.toLowerCase().includes(query) ||
         article.tags.some((t) => t.toLowerCase().includes(query))
 
-      return matchesTopic && matchesQuery
+      return matchesTopic && matchesTag && matchesQuery
     })
-  }, [initialArticles, selectedTopic, searchQuery])
+  }, [initialArticles, selectedTopic, selectedTag, searchQuery])
 
-  const isAllUnfiltered = selectedTopic === 'all' && searchQuery.trim() === ''
+  const isAllUnfiltered =
+    selectedTopic === 'all' && !selectedTag && searchQuery.trim() === ''
   const visibleArticles = filteredArticles.slice(0, visibleCount)
   const hasMore = visibleCount < filteredArticles.length
 
@@ -56,6 +92,7 @@ export function BlogFilter({
 
   const handleClearFilters = () => {
     setSelectedTopic('all')
+    setSelectedTag('')
     setSearchQuery('')
     setVisibleCount(7)
   }
@@ -64,6 +101,12 @@ export function BlogFilter({
     selectedTopic === 'all'
       ? 'All Articles'
       : topics.find((t) => t.slug === selectedTopic)?.name || selectedTopic
+
+  const activeTagName = selectedTag
+    ? initialArticles
+        .flatMap((article) => article.tagLinks ?? [])
+        .find((tag) => tag.slug === selectedTag)?.name || selectedTag
+    : ''
 
   return (
     <div className="space-y-8">
@@ -90,7 +133,7 @@ export function BlogFilter({
             All Articles
           </button>
 
-          {topics.map((topic) => {
+          {visibleTopics.map((topic) => {
             const isActive = selectedTopic === topic.slug
             return (
               <button
@@ -150,6 +193,11 @@ export function BlogFilter({
               in &quot;{activeTopicName}&quot;
             </span>
           )}
+          {selectedTag && (
+            <span className="ml-1 font-semibold text-brand-sky">
+              tagged &quot;#{activeTagName}&quot;
+            </span>
+          )}
           {searchQuery && (
             <span className="ml-1 font-semibold text-slate-700">
               matching &quot;{searchQuery}&quot;
@@ -157,7 +205,7 @@ export function BlogFilter({
           )}
         </span>
 
-        {(selectedTopic !== 'all' || searchQuery) && (
+        {(selectedTopic !== 'all' || selectedTag || searchQuery) && (
           <button
             type="button"
             onClick={handleClearFilters}

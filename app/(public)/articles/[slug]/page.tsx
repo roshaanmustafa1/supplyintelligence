@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getArticleBySlug, getRelatedArticles } from '@/lib/articles'
+import { getBlogSidebarData } from '@/lib/blog-sidebar'
 import { ArticleJsonLd } from '@/components/seo/JsonLd'
 import { ArticleHeroBanner } from '@/components/blog/ArticleHeroBanner'
 import { SingleArticleContent } from '@/components/blog/SingleArticleContent'
@@ -68,7 +69,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     notFound()
   }
 
-  const relatedArticles = await getRelatedArticles(article.slug, article.categorySlug, 4)
+  const [relatedArticles, sidebarData] = await Promise.all([
+    getRelatedArticles(article.slug, article.categorySlug, 4),
+    getBlogSidebarData(),
+  ])
 
   return (
     <>
@@ -95,6 +99,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <BlogSidebar
                 currentCategorySlug={article.categorySlug}
                 recentArticles={relatedArticles}
+                categories={sidebarData.categories}
+                tags={sidebarData.tags}
               />
             </aside>
           </div>

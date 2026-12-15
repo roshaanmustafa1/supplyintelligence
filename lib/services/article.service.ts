@@ -476,15 +476,38 @@ interface ArticleRecordForPublic {
   createdAt?: Date | string
   bodyHtml?: string | null
   category?: { name?: string | null; slug?: string | null } | null
+  categoryLinks?: Array<{ category: { slug: string } }>
   author?: { name?: string | null; role?: string | null; avatar?: string | null } | null
-  articleTags?: Array<{ tag: { name: string } }>
+  articleTags?: Array<{ tag: { name: string; slug?: string } }>
+}
+
+function slugifyTagName(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
 }
 
 /**
  * Format a Prisma article to the PublicArticle interface expected by the public frontend.
  */
 export function toPublicArticle(article: ArticleRecordForPublic): PublicArticle {
-  const tags = article.articleTags ? article.articleTags.map((at: { tag: { name: string } }) => at.tag.name) : []
+  const tagLinks = article.articleTags
+    ? article.articleTags.map((at) => ({
+        name: at.tag.name,
+        slug: at.tag.slug || slugifyTagName(at.tag.name),
+      }))
+    : []
+  const tags = tagLinks.map((tag) => tag.name)
+  const categorySlugs = [
+    ...new Set(
+      [
+        article.category?.slug,
+        ...(article.categoryLinks?.map((link) => link.category.slug) ?? []),
+      ].filter((slug): slug is string => Boolean(slug))
+    ),
+  ]
   const dateObj = article.publishedAt ? new Date(article.publishedAt) : new Date(article.createdAt || Date.now())
   const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   const isoDateStr = dateObj.toISOString().split('T')[0]
@@ -495,6 +518,7 @@ export function toPublicArticle(article: ArticleRecordForPublic): PublicArticle 
     excerpt: article.excerpt || '',
     category: article.category?.name?.toUpperCase() || 'GENERAL',
     categorySlug: article.category?.slug || 'general',
+    categorySlugs,
     date: dateStr,
     isoDate: isoDateStr,
     readingTime: `${article.readingTimeMinutes || 5} min read`,
@@ -513,5 +537,6 @@ export function toPublicArticle(article: ArticleRecordForPublic): PublicArticle 
     keyTakeaways: [],
     sections: [],
     tags,
+    tagLinks,
   }
 }

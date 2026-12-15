@@ -7,9 +7,17 @@ export type { Article }
 
 const publicRelations = {
   category: true,
+  categoryLinks: { include: { category: { select: { slug: true } } } },
   author: { select: { name: true, role: true, avatar: true } },
   articleTags: { include: { tag: true } },
 } as const
+
+function articleMatchesCategory(article: Article, categorySlug: string): boolean {
+  return (
+    article.categorySlug === categorySlug ||
+    (article.categorySlugs?.includes(categorySlug) ?? false)
+  )
+}
 
 export const getAllArticles = cache((): Promise<Article[]> =>
   prisma.article.findMany({
@@ -33,7 +41,7 @@ export const getArticleBySlug = cache((slug: string): Promise<Article | undefine
 
 export async function getArticlesByCategory(categorySlug: string): Promise<Article[]> {
   const all = await getAllArticles()
-  return all.filter((article) => article.categorySlug === categorySlug)
+  return all.filter((article) => articleMatchesCategory(article, categorySlug))
 }
 
 export async function getRelatedArticles(
@@ -43,7 +51,7 @@ export async function getRelatedArticles(
 ): Promise<Article[]> {
   const all = await getAllArticles()
   const sameCategory = all.filter(
-    (article) => article.slug !== currentSlug && article.categorySlug === categorySlug
+    (article) => article.slug !== currentSlug && articleMatchesCategory(article, categorySlug)
   )
 
   if (sameCategory.length >= limit) {
@@ -51,7 +59,7 @@ export async function getRelatedArticles(
   }
 
   const otherArticles = all.filter(
-    (article) => article.slug !== currentSlug && article.categorySlug !== categorySlug
+    (article) => article.slug !== currentSlug && !articleMatchesCategory(article, categorySlug)
   )
 
   return [...sameCategory, ...otherArticles].slice(0, limit)

@@ -176,7 +176,7 @@ export function SingleArticleContent({ article }: SingleArticleContentProps) {
       {/* 9. Tags */}
       <ArticleTagsShare
         tags={article.tags}
-        categorySlug={article.categorySlug}
+        tagLinks={article.tagLinks}
       />
     </article>
   )

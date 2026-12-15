@@ -22,6 +22,7 @@ export const metadata: Metadata = {
 interface BlogPageProps {
   searchParams: Promise<{
     topic?: string
+    tag?: string
     q?: string
   }>
 }
@@ -29,6 +30,8 @@ interface BlogPageProps {
 export default async function BlogIndexPage({ searchParams }: BlogPageProps) {
   const resolvedParams = await searchParams
   const initialTopic = resolvedParams.topic || 'all'
+  const initialTag = resolvedParams.tag || ''
+  const initialQuery = resolvedParams.q || ''
 
   const [articles, topics] = await Promise.all([
     getAllArticles(),
@@ -66,6 +69,8 @@ export default async function BlogIndexPage({ searchParams }: BlogPageProps) {
                 initialArticles={articles}
                 topics={topics}
                 initialTopicSlug={initialTopic}
+                initialTagSlug={initialTag}
+                initialSearchQuery={initialQuery}
               />
             </Reveal>
           </Container>
