@@ -1,15 +1,30 @@
 'use client'
 
 import Link from 'next/link'
+import { type ArticleTagLink } from '@/data/articles'
 
 interface ArticleTagsShareProps {
   tags: string[]
-  categorySlug: string
+  tagLinks?: ArticleTagLink[]
 }
 
-export function ArticleTagsShare({ tags, categorySlug }: ArticleTagsShareProps) {
-  // Ensure we have tags matching the layout
-  const displayTags = tags.length > 0 ? tags : ['Legal Warriors', 'Legal Defense Expert', 'Procurement', 'Risk Governance']
+function slugifyTagName(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+export function ArticleTagsShare({ tags, tagLinks }: ArticleTagsShareProps) {
+  // Only real tags assigned to this article. Articles without tags show no
+  // tag row at all instead of placeholder labels.
+  const displayTags: ArticleTagLink[] =
+    tagLinks && tagLinks.length > 0
+      ? tagLinks
+      : tags.map((name) => ({ name, slug: slugifyTagName(name) }))
+
+  if (displayTags.length === 0) return null
 
   return (
     <div className="mt-8 pt-6 border-t border-slate-200/90 flex items-center">
@@ -19,26 +34,17 @@ export function ArticleTagsShare({ tags, categorySlug }: ArticleTagsShareProps) 
           Our Tags:
         </span>
         <div className="flex items-center gap-2 flex-wrap">
-          {displayTags.map((tag, idx) => {
-            const isFeatured = idx === 1 || tag.toLowerCase().includes('defense') || tag.toLowerCase().includes('chain')
-
-            return (
-              <Link
-                key={tag}
-                href={`/articles?topic=${categorySlug}`}
-                className={`text-xs px-3 py-1.5 rounded-lg transition-all font-medium ${
-                  isFeatured
-                    ? 'bg-brand-sky text-white hover:bg-brand-sky-hover shadow-2xs font-semibold'
-                    : 'bg-slate-100/90 text-slate-700 hover:bg-slate-200 hover:text-slate-900 border border-slate-200/60'
-                }`}
-              >
-                #{tag}
-              </Link>
-            )
-          })}
+          {displayTags.map((tag) => (
+            <Link
+              key={tag.slug}
+              href={`/articles?tag=${tag.slug}`}
+              className="text-xs px-3 py-1.5 rounded-lg transition-all font-medium bg-slate-100/90 text-slate-700 hover:bg-brand-sky hover:text-white border border-slate-200/60"
+            >
+              #{tag.name}
+            </Link>
+          ))}
         </div>
       </div>
-
     </div>
   )
 }

@@ -21,6 +21,11 @@ export interface ArticleSection {
   }
 }
 
+export interface ArticleTagLink {
+  name: string
+  slug: string
+}
+
 export interface Article {
   bodyHtml?: string
   slug: string
@@ -28,6 +33,8 @@ export interface Article {
   excerpt: string
   category: string
   categorySlug: string
+  /** Every category slug assigned to the article (primary + linked). */
+  categorySlugs?: string[]
   date: string
   isoDate: string
   readingTime: string
@@ -40,6 +47,8 @@ export interface Article {
   keyTakeaways: string[]
   sections: ArticleSection[]
   tags: string[]
+  /** Tags with their dashboard slugs, for linking to filtered article lists. */
+  tagLinks?: ArticleTagLink[]
 }
 
 export type SearchArticle = Pick<Article, 'slug' | 'title' | 'excerpt' | 'category' | 'readingTime' | 'tags'>
