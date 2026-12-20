@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Container } from '@/components/common/Container'
 import { Logo } from '@/components/layout/Logo'
+import { CookieSettingsButton } from '@/components/consent/CookieSettingsButton'
 
 export function Footer() {
   const navLinks = [
@@ -19,6 +20,7 @@ export function Footer() {
     { label: 'Terms', href: '/terms' },
     { label: 'Cookie Policy', href: '/cookie-policy' },
     { label: 'Disclaimer', href: '/disclaimer' },
+    { label: 'Unsubscribe', href: '/unsubscribe' },
   ]
 
   return (
@@ -67,6 +69,9 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <CookieSettingsButton />
+            </li>
           </ul>
         </nav>
       </Container>

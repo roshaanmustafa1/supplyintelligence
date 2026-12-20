@@ -24,6 +24,7 @@ export default function CookiePolicyPage() {
       effectiveDate="December 20, 2026"
       intro={[
         'This Cookie Policy explains how Supply Intelligence uses cookies and similar technologies on supplyintelligence.org, and the choices available to you. It should be read together with our Privacy Policy.',
+        'Current status: analytics and advertising cookies are not active today. The Site currently uses only essential cookies (such as dashboard sign-in sessions) and, when a consent banner is shown, a local-storage entry recording your choice. The analytics and advertising categories below describe what will apply if those services are enabled.',
       ]}
       sections={[
         {
@@ -35,16 +36,16 @@ export default function CookiePolicyPage() {
         {
           heading: 'Types of Cookies We Use',
           bullets: [
-            'Essential cookies: required for the Site to function, including security, load balancing, and remembering your cookie consent choice. These cannot be switched off through our consent banner because the Site would not work properly without them.',
-            'Analytics cookies: help us understand how visitors use the Site — which articles are read, how readers arrive, and which templates are downloaded — so we can improve our coverage. Where Google Analytics is enabled, these cookies are set by Google and collect aggregated usage data.',
-            'Advertising cookies: used by Google AdSense and advertising partners to serve ads, limit how often you see the same ad, measure ad performance, and — where you consent — personalize ads based on your browsing activity. This includes cookies associated with Google and DoubleClick (such as the DART cookie).',
+            'Essential cookies: required for the Site to function, including security and dashboard sign-in sessions. Your cookie consent choice itself is stored in your browser\'s local storage, not in a cookie. Essential cookies cannot be switched off through our consent banner because the Site would not work properly without them.',
+            'Analytics cookies (not yet active): if Google Analytics is enabled, these cookies will help us understand how visitors use the Site — which articles are read, how readers arrive, and which templates are downloaded. They are set by Google and collect aggregated usage data.',
+            'Advertising cookies (not yet active): if Google AdSense is enabled, these cookies will be used by Google and advertising partners to serve ads, limit how often you see the same ad, measure ad performance, and — where you consent — personalize ads based on your browsing activity. This includes cookies associated with Google and DoubleClick (such as the DART cookie).',
           ],
         },
         {
           heading: 'Your Consent Choices',
           paragraphs: [
-            'When you first visit the Site, a cookie consent banner lets you accept or decline non-essential cookies. If you decline, analytics and advertising cookies that require consent will not be set, and consent signals are passed to Google services so that ad and analytics storage remain denied. Your choice is stored on your device so we do not ask on every visit.',
-            'You can change your mind at any time by clearing the stored consent choice in your browser (which will cause the banner to appear again) or by adjusting your browser cookie settings.',
+            'When analytics or advertising services are enabled, a cookie consent banner lets you accept or decline non-essential cookies. If you decline, analytics and advertising cookies that require consent will not be set, and consent signals are passed to Google services so that ad and analytics storage remain denied. Your choice is stored on your device so we do not ask on every visit.',
+            'You can change your mind at any time using the "Cookie settings" link in the Site footer, which reopens the banner, or by adjusting your browser cookie settings.',
           ],
         },
         {

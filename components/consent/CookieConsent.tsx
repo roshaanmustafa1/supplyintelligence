@@ -3,7 +3,22 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 
+/**
+ * Custom cookie consent banner.
+ *
+ * IMPORTANT: this banner is NOT a Google-certified Consent Management
+ * Platform (CMP). Google requires a certified CMP to serve personalized
+ * ads to users in the EEA, the UK, and Switzerland. When Google's own
+ * CMP (Funding Choices) is enabled in AdSense, set
+ * NEXT_PUBLIC_GOOGLE_CMP=1 so this banner is hidden and visitors never
+ * see two banners; the root layout enforces that flag.
+ *
+ * The footer "Cookie settings" button reopens this banner by
+ * dispatching the `si:open-cookie-settings` window event.
+ */
+
 const CONSENT_STORAGE_KEY = 'si-cookie-consent'
+export const OPEN_COOKIE_SETTINGS_EVENT = 'si:open-cookie-settings'
 
 type ConsentChoice = 'accepted' | 'declined'
 
@@ -37,6 +52,7 @@ function readStoredChoice(): ConsentChoice | null {
 
 export function CookieConsent() {
   const [dismissed, setDismissed] = useState(false)
+  const [reopened, setReopened] = useState(false)
   // localStorage only exists on the client; render nothing until mounted.
   const storedChoice = useSyncExternalStore(
     subscribeNoop,
@@ -49,6 +65,15 @@ export function CookieConsent() {
     if (storedChoice) updateGoogleConsent(storedChoice)
   }, [storedChoice])
 
+  useEffect(() => {
+    const reopen = () => {
+      setDismissed(false)
+      setReopened(true)
+    }
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, reopen)
+    return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, reopen)
+  }, [])
+
   const choose = (choice: ConsentChoice) => {
     try {
       window.localStorage.setItem(CONSENT_STORAGE_KEY, choice)
@@ -57,9 +82,10 @@ export function CookieConsent() {
     }
     updateGoogleConsent(choice)
     setDismissed(true)
+    setReopened(false)
   }
 
-  if (!isMounted || dismissed || storedChoice) return null
+  if (!isMounted || dismissed || (storedChoice && !reopened)) return null
 
   return (
     <div
