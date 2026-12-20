@@ -5,6 +5,8 @@ export interface ArticleAuthor {
   role: string
   bio: string
   avatar?: string
+  /** URL slug for the public author page (/authors/[slug]), when known. */
+  slug?: string
 }
 
 export interface ArticleSection {

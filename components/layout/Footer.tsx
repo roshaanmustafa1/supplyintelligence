@@ -12,6 +12,15 @@ export function Footer() {
     { label: 'Contact', href: '/contact' },
   ]
 
+  const legalLinks = [
+    { label: 'About', href: '/about' },
+    { label: 'Editorial Policy', href: '/editorial-policy' },
+    { label: 'Privacy Policy', href: '/privacy-policy' },
+    { label: 'Terms', href: '/terms' },
+    { label: 'Cookie Policy', href: '/cookie-policy' },
+    { label: 'Disclaimer', href: '/disclaimer' },
+  ]
+
   return (
     <footer className="bg-editorial-navy text-slate-300 py-10 sm:py-12 border-t border-slate-800">
       <Container size="wide">
@@ -44,6 +53,22 @@ export function Footer() {
             </p>
           </div>
         </div>
+
+        {/* Legal & About Links */}
+        <nav aria-label="Legal and About" className="mt-8 border-t border-slate-800 pt-6">
+          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-400">
+            {legalLinks.map((link) => (
+              <li key={link.label}>
+                <Link
+                  href={link.href}
+                  className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-blue rounded-xs"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </Container>
     </footer>
   )

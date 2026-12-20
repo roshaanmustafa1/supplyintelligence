@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   // Articles moved from /blog to /articles; keep old links and indexed URLs working.
   async redirects() {
     return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.supplyintelligence.org" }],
+        destination: "https://supplyintelligence.org/:path*",
+        permanent: true,
+      },
       { source: "/blog", destination: "/articles", permanent: true },
       { source: "/blog/:path*", destination: "/articles/:path*", permanent: true },
     ]

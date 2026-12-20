@@ -31,7 +31,13 @@ export function ArticleMetaBar({
             className="object-cover"
           />
         </div>
-        <span className="hover:text-brand-sky transition-colors">{author.name}</span>
+        {author.slug ? (
+          <Link href={`/authors/${author.slug}`} className="hover:text-brand-sky transition-colors">
+            {author.name}
+          </Link>
+        ) : (
+          <span className="hover:text-brand-sky transition-colors">{author.name}</span>
+        )}
       </div>
 
       <span className="text-slate-300 hidden sm:inline" aria-hidden="true">

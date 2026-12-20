@@ -7,10 +7,11 @@ import { Container } from '@/components/common/Container'
 
 export function NewsletterSection() {
   const [email, setEmail] = useState('')
-  const [status, setStatus] = useState<'idle' | 'submitted' | 'error'>('idle')
+  const [status, setStatus] = useState<'idle' | 'loading' | 'submitted' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
+  const [alreadySubscribed, setAlreadySubscribed] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     const trimmed = email.trim()
@@ -22,8 +23,29 @@ export function NewsletterSection() {
       return
     }
 
-    setStatus('submitted')
+    setStatus('loading')
     setErrorMessage('')
+
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: trimmed, source: 'website' }),
+      })
+      const data = await res.json().catch(() => null)
+
+      if (!res.ok || !data?.ok) {
+        setStatus('error')
+        setErrorMessage(data?.error || 'Something went wrong. Please try again.')
+        return
+      }
+
+      setAlreadySubscribed(Boolean(data.alreadySubscribed))
+      setStatus('submitted')
+    } catch {
+      setStatus('error')
+      setErrorMessage('Something went wrong. Please try again.')
+    }
   }
 
   return (
@@ -83,9 +105,13 @@ export function NewsletterSection() {
                 >
                   <CheckCircle2 className="size-5 text-brand-sky shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <h3 className="font-semibold text-sm text-white">Subscription Confirmed</h3>
+                    <h3 className="font-semibold text-sm text-white">
+                      {alreadySubscribed ? 'Already Subscribed' : 'Subscription Confirmed'}
+                    </h3>
                     <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                      Thank you for joining Supply Intelligence. The latest executive dispatch will arrive in your inbox this Thursday morning.
+                      {alreadySubscribed
+                        ? 'This email address is already on our subscriber list. The latest executive dispatch will arrive in your inbox this Thursday morning.'
+                        : 'Thank you for joining Supply Intelligence. The latest executive dispatch will arrive in your inbox this Thursday morning.'}
                     </p>
                   </div>
                 </div>
@@ -115,9 +141,10 @@ export function NewsletterSection() {
 
                     <button
                       type="submit"
-                      className="group inline-flex items-center justify-center gap-2 bg-brand-sky px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-sky-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky shrink-0"
+                      disabled={status === 'loading'}
+                      className="group inline-flex items-center justify-center gap-2 bg-brand-sky px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-sky-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky shrink-0 disabled:opacity-70"
                     >
-                      <span>Subscribe</span>
+                      <span>{status === 'loading' ? 'Subscribing...' : 'Subscribe'}</span>
                       <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
                     </button>
                   </div>

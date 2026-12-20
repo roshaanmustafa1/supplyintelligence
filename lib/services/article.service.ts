@@ -477,7 +477,13 @@ interface ArticleRecordForPublic {
   bodyHtml?: string | null
   category?: { name?: string | null; slug?: string | null } | null
   categoryLinks?: Array<{ category: { slug: string } }>
-  author?: { name?: string | null; role?: string | null; avatar?: string | null } | null
+  author?: {
+    name?: string | null
+    role?: string | null
+    avatar?: string | null
+    bio?: string | null
+    jobTitle?: string | null
+  } | null
   articleTags?: Array<{ tag: { name: string; slug?: string } }>
 }
 
@@ -529,9 +535,12 @@ export function toPublicArticle(article: ArticleRecordForPublic): PublicArticle 
     seoDescription: article.seoDescription || article.excerpt || '',
     author: {
       name: article.author?.name || 'Supply Intelligence Editorial Board',
-      role: article.author?.role === 'SUPER_ADMIN' ? 'Editor-in-Chief' : 'Editorial Contributor',
-      bio: 'Leading analyst and subject matter expert delivering strategic intelligence across global supply chain and procurement ecosystems.',
+      role:
+        article.author?.jobTitle ||
+        (article.author?.role === 'SUPER_ADMIN' ? 'Editor-in-Chief' : 'Editorial Contributor'),
+      bio: article.author?.bio || 'Contributor to Supply Intelligence.',
       avatar: article.author?.avatar || undefined,
+      slug: article.author?.name ? slugifyTagName(article.author.name) : undefined,
     },
     bodyHtml: sanitizeArticleHtml(article.bodyHtml || ''),
     keyTakeaways: [],
