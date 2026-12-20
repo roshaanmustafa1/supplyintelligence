@@ -22,6 +22,7 @@ export async function PATCH(request: Request, { params }: RouteProps) {
       isActive?: boolean
       bio?: string | null
       jobTitle?: string | null
+      slug?: string | null
     } = {}
 
     if (body.bio !== undefined) {
@@ -36,6 +37,20 @@ export async function PATCH(request: Request, { params }: RouteProps) {
       }
       data.jobTitle =
         typeof body.jobTitle === 'string' ? body.jobTitle.trim().slice(0, 120) || null : null
+    }
+
+    if (body.slug !== undefined) {
+      if (body.slug !== null && typeof body.slug !== 'string') {
+        return NextResponse.json({ error: 'Invalid slug' }, { status: 400 })
+      }
+      const slug =
+        typeof body.slug === 'string'
+          ? body.slug.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80)
+          : null
+      if (typeof body.slug === 'string' && body.slug.trim() !== '' && !slug) {
+        return NextResponse.json({ error: 'Invalid slug' }, { status: 400 })
+      }
+      data.slug = slug || null
     }
 
     // Users may edit their own public author profile (bio/job title) here,
@@ -67,6 +82,14 @@ export async function PATCH(request: Request, { params }: RouteProps) {
 
     return NextResponse.json(await updateUser(id, data))
   } catch (error) {
+    if (
+      error &&
+      typeof error === 'object' &&
+      'code' in error &&
+      (error as { code?: string }).code === 'P2002'
+    ) {
+      return NextResponse.json({ error: 'That author slug is already in use' }, { status: 409 })
+    }
     console.error('Error updating user:', error)
     return NextResponse.json({ error: 'Failed to update user' }, { status: 500 })
   }

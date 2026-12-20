@@ -23,6 +23,7 @@ const authorSelect = {
   name: true,
   bio: true,
   jobTitle: true,
+  slug: true,
   avatar: true,
   _count: { select: { articles: { where: { status: 'PUBLISHED' } } } },
 } as const
@@ -32,6 +33,7 @@ type AuthorRow = {
   name: string | null
   bio: string | null
   jobTitle: string | null
+  slug: string | null
   avatar: string | null
   _count: { articles: number }
 }
@@ -41,7 +43,9 @@ function toPublicAuthor(row: AuthorRow): PublicAuthor | null {
   return {
     id: row.id,
     name: row.name,
-    slug: slugifyAuthorName(row.name),
+    // Prefer the stable slug set in the dashboard; fall back to a
+    // name-derived slug only until one is set.
+    slug: row.slug || slugifyAuthorName(row.name),
     bio: row.bio,
     jobTitle: row.jobTitle,
     avatar: row.avatar,

@@ -16,6 +16,7 @@ interface UserItem {
   name: string | null
   bio: string | null
   jobTitle: string | null
+  slug: string | null
   role: string
   isActive: boolean
   createdAt: string
@@ -46,6 +47,7 @@ export function UsersManager({ initialUsers, currentUserId, currentRole }: Users
   const [editingProfile, setEditingProfile] = useState<UserItem | null>(null)
   const [profileBio, setProfileBio] = useState('')
   const [profileJobTitle, setProfileJobTitle] = useState('')
+  const [profileSlug, setProfileSlug] = useState('')
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   // SUPER_ADMIN can only be assigned or managed by a SUPER_ADMIN.
@@ -82,7 +84,7 @@ export function UsersManager({ initialUsers, currentUserId, currentRole }: Users
 
   async function patchUser(
     u: UserItem,
-    changes: { role?: string; isActive?: boolean; bio?: string | null; jobTitle?: string | null },
+    changes: { role?: string; isActive?: boolean; bio?: string | null; jobTitle?: string | null; slug?: string | null },
     message: string
   ) {
     setBusyId(u.id)
@@ -109,6 +111,7 @@ export function UsersManager({ initialUsers, currentUserId, currentRole }: Users
     setEditingProfile(u)
     setProfileBio(u.bio ?? '')
     setProfileJobTitle(u.jobTitle ?? '')
+    setProfileSlug(u.slug ?? '')
     setStatusMessage(null)
   }
 
@@ -117,7 +120,7 @@ export function UsersManager({ initialUsers, currentUserId, currentRole }: Users
     if (!editingProfile) return
     await patchUser(
       editingProfile,
-      { bio: profileBio.trim() || null, jobTitle: profileJobTitle.trim() || null },
+      { bio: profileBio.trim() || null, jobTitle: profileJobTitle.trim() || null, slug: profileSlug.trim() || null },
       `Author profile updated for ${editingProfile.email}.`
     )
     setEditingProfile(null)
@@ -425,6 +428,23 @@ export function UsersManager({ initialUsers, currentUserId, currentRole }: Users
               placeholder="e.g. Senior Procurement Analyst"
               className={inputClass}
             />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-dashboard-muted-foreground">
+              Author page slug
+            </label>
+            <input
+              type="text"
+              value={profileSlug}
+              onChange={(e) => setProfileSlug(e.target.value)}
+              maxLength={80}
+              placeholder="e.g. raza-mustafa (leave empty to derive from name)"
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-dashboard-muted-foreground">
+              Public URL: /authors/{profileSlug.trim() || 'derived-from-name'}. Set this once
+              and keep it stable so the author page URL does not change.
+            </p>
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-dashboard-muted-foreground">Bio</label>
