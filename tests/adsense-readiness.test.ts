@@ -231,3 +231,17 @@ test('newsletter: unique-violation detected by message when code is absent', asy
   }
   assert.deepEqual(await subscribeEmail(store, 'dup2@example.com', 'test'), { ok: true })
 })
+
+test('newsletter: Neon HTTP SQLSTATE 23505 duplicate is treated as subscribed', async () => {
+  const store = {
+    async upsertSubscriber() {
+      const err = new Error(
+        'duplicate key value violates unique constraint "newsletter_subscribers_email_key"'
+      ) as Error & { code?: string }
+      err.code = '23505'
+      throw err
+    },
+    async deleteSubscriber() {},
+  }
+  assert.deepEqual(await subscribeEmail(store, 'dup3@example.com', 'test'), { ok: true })
+})

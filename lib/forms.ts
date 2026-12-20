@@ -112,14 +112,12 @@ export interface NewsletterStore {
 
 export const prismaNewsletterStore: NewsletterStore = {
   async upsertSubscriber(email, source) {
-    // INSERT ... ON CONFLICT DO NOTHING via createMany+skipDuplicates:
-    // a single statement, race-safe, and a duplicate address is a
-    // silent no-op instead of an error (the Neon HTTP adapter does
-    // not surface P2002 reliably for plain create).
-    await prisma.newsletterSubscriber.createMany({
-      data: [{ email, source }],
-      skipDuplicates: true,
-    })
+    // Plain single-row create. NOT upsert/createMany: on the Neon
+    // HTTP driver those open a transaction and fail with
+    // "Transactions are not supported in HTTP mode" (verified in
+    // Vercel runtime logs, Dec 21 2026). A duplicate address raises
+    // a unique-violation that subscribeEmail treats as success.
+    await prisma.newsletterSubscriber.create({ data: { email, source } })
   },
   async deleteSubscriber(email) {
     await prisma.newsletterSubscriber.deleteMany({ where: { email } })
@@ -139,11 +137,17 @@ export async function subscribeEmail(
     await store.upsertSubscriber(email, source)
   } catch (error) {
     // Unique-violation = already subscribed (or a concurrent signup
-    // won the race). Same response either way. Detected by code or
-    // message because driver adapters surface it inconsistently.
+    // won the race). Same response either way. The Neon HTTP driver
+    // surfaces the raw Postgres SQLSTATE '23505' (not Prisma's
+    // P2002) — verified in Vercel runtime logs, Dec 21 2026 — so
+    // match code P2002/23505 or the constraint wording.
     const code = (error as { code?: string })?.code
     const message = error instanceof Error ? error.message : ''
-    if (code !== 'P2002' && !/unique constraint/i.test(message)) throw error
+    const isDuplicate =
+      code === 'P2002' ||
+      code === '23505' ||
+      /unique constraint|duplicate key/i.test(message)
+    if (!isDuplicate) throw error
   }
   return { ok: true }
 }
