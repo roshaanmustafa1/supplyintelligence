@@ -20,6 +20,7 @@ import { NewsletterSection } from '@/components/home/NewsletterSection'
 import { formatBytes, formatResourceDate, getFileFormatInfo } from '@/lib/resource-utils'
 import { cn } from '@/lib/utils'
 import { getArtifactFamilyContent, getArtifactFamilySlug } from '@/lib/artifact-content'
+import { getArtifactFormatContent } from '@/lib/artifact-format-content'
 import { getAllArticles } from '@/lib/articles'
 
 export const dynamic = 'force-dynamic'
@@ -273,6 +274,31 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
                       ))}
                     </div>
                   </div>
+
+                  {(() => {
+                    const formatContent = getArtifactFormatContent(formatInfo.key)
+                    return (
+                      <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
+                        <h3 className="font-heading text-lg font-bold text-slate-900">
+                          {formatContent.heading}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {formatContent.intro}
+                        </p>
+                        <ul className="space-y-2.5 text-sm text-slate-600">
+                          {formatContent.points.map((point) => (
+                            <li key={point} className="flex items-start gap-2.5">
+                              <span className="size-1.5 rounded-full bg-brand-sky shrink-0 mt-2" aria-hidden="true" />
+                              <span className="leading-relaxed">{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {formatContent.closing}
+                        </p>
+                      </div>
+                    )
+                  })()}
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
                     <h3 className="font-heading text-lg font-bold text-slate-900">
