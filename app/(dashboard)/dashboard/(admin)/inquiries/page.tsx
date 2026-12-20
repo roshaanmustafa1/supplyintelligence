@@ -1,5 +1,6 @@
 import { Mail } from 'lucide-react'
 import { prisma } from '@/lib/db'
+import { requireRole } from '@/lib/authorization'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,6 +21,9 @@ function formatDate(date: Date): string {
 }
 
 export default async function InquiriesPage() {
+  // Contact inquiries contain personal data; restrict to administrators.
+  await requireRole('ADMIN')
+
   const inquiries = await prisma.contactInquiry.findMany({
     orderBy: { createdAt: 'desc' },
     take: 100,

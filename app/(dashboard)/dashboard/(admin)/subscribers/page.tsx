@@ -1,5 +1,6 @@
 import { Users } from 'lucide-react'
 import { prisma } from '@/lib/db'
+import { requireRole } from '@/lib/authorization'
 import { CopyEmailsButton } from './CopyEmailsButton'
 
 export const dynamic = 'force-dynamic'
@@ -13,6 +14,9 @@ function formatDate(date: Date): string {
 }
 
 export default async function SubscribersPage() {
+  // Subscriber emails are personal data; restrict to administrators.
+  await requireRole('ADMIN')
+
   const subscribers = await prisma.newsletterSubscriber.findMany({
     orderBy: { createdAt: 'desc' },
     take: 500,

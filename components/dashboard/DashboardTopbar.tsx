@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { Bell, ExternalLink, Menu, Moon, Plus, ShieldCheck, Sparkles, Sun } from 'lucide-react'
 import { DashboardProfileMenu } from './DashboardProfileMenu'
-import { dashboardNavigation, isDashboardRouteActive } from './dashboard-navigation'
+import { getVisibleNavigation, isDashboardRouteActive } from './dashboard-navigation'
 import { cn } from '@/lib/utils'
 import { dashboardHeaderControl, dashboardIconButton } from './dashboard-styles'
 
@@ -37,7 +37,7 @@ export function DashboardTopbar({ onOpenMobile, user }: DashboardTopbarProps) {
       </div>
 
       <nav className={cn(dashboardHeaderControl, 'gap-1 max-lg:order-3 max-lg:w-full max-lg:justify-center max-md:justify-start max-md:gap-0 max-md:overflow-x-auto')} aria-label="Dashboard sections">
-        {dashboardNavigation.filter((section) => section.tab !== 'System').map((section) => {
+        {getVisibleNavigation(user?.role).filter((section) => section.tab !== 'System').map((section) => {
           const active = section.items.some((item) => isDashboardRouteActive(pathname, item.href))
           return (
             <Link key={section.title} href={section.items[0].href} title={section.title}

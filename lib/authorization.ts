@@ -9,18 +9,9 @@ import { auth } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/db'
 
-// Role hierarchy — higher index = more permissions
-export const ROLES = ['VIEWER', 'AUTHOR', 'EDITOR', 'ADMIN', 'SUPER_ADMIN'] as const
-export type Role = (typeof ROLES)[number]
-
-/**
- * Returns true if the given role has at least the required level.
- */
-export function hasRole(userRole: string, requiredRole: Role): boolean {
-  const userIdx = ROLES.indexOf(userRole as Role)
-  const reqIdx = ROLES.indexOf(requiredRole)
-  return userIdx >= reqIdx
-}
+export { ROLES, hasRole } from '@/lib/roles'
+export type { Role } from '@/lib/roles'
+import { hasRole, type Role } from '@/lib/roles'
 
 /**
  * Get the current session server-side. Returns null if unauthenticated.
