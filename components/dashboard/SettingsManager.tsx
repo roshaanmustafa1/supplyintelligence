@@ -107,7 +107,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
               </label>
               <input
                 type="text"
-                value={settingsMap['site.url'] || 'https://supplyintelligence.com'}
+                value={settingsMap['site.url'] || 'https://supplyintelligence.org'}
                 onChange={(e) => updateField('site.url', e.target.value)}
                 className="w-full rounded-xl border border-dashboard-input bg-dashboard-background px-3 py-2 text-sm text-dashboard-foreground focus:border-brand-blue focus:outline-none"
               />

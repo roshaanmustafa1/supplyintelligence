@@ -41,14 +41,15 @@ export async function generateMetadata({
 
   if (!resource || resource.status !== 'PUBLISHED') {
     return {
-      title: 'Resource Not Found | Supply Intelligence',
+      title: 'Resource Not Found',
       description: 'The requested supply chain resource or template could not be found.',
     }
   }
 
   const dto = toPublicResource(resource)
-  const url = `https://supplyintelligence.com/artifacts/${dto.slug}`
-  const title = dto.seoTitle || `${dto.title} | Supply Intelligence`
+  const url = `https://supplyintelligence.org/artifacts/${dto.slug}`
+  const title = (dto.seoTitle || dto.title).replace(/\s*\|\s*Supply Intelligence\s*$/i, '')
+  const socialTitle = `${title} | Supply Intelligence`
   const description =
     dto.seoDescription ||
     dto.description ||
@@ -61,13 +62,13 @@ export async function generateMetadata({
     openGraph: {
       type: 'website',
       url,
-      title,
+      title: socialTitle,
       description,
       images: dto.thumbnail ? [{ url: dto.thumbnail }] : undefined,
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: socialTitle,
       description,
       images: dto.thumbnail ? [dto.thumbnail] : undefined,
     },
