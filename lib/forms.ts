@@ -112,10 +112,14 @@ export interface NewsletterStore {
 
 export const prismaNewsletterStore: NewsletterStore = {
   async upsertSubscriber(email, source) {
-    // Plain create, not upsert: a unique-violation (P2002) means the
-    // address is already subscribed and is treated as success by
-    // subscribeEmail. This stays a single statement and is race-safe.
-    await prisma.newsletterSubscriber.create({ data: { email, source } })
+    // INSERT ... ON CONFLICT DO NOTHING via createMany+skipDuplicates:
+    // a single statement, race-safe, and a duplicate address is a
+    // silent no-op instead of an error (the Neon HTTP adapter does
+    // not surface P2002 reliably for plain create).
+    await prisma.newsletterSubscriber.createMany({
+      data: [{ email, source }],
+      skipDuplicates: true,
+    })
   },
   async deleteSubscriber(email) {
     await prisma.newsletterSubscriber.deleteMany({ where: { email } })
@@ -134,9 +138,12 @@ export async function subscribeEmail(
   try {
     await store.upsertSubscriber(email, source)
   } catch (error) {
-    // P2002 = unique constraint violation: already subscribed (or a
-    // concurrent signup won the race). Same response either way.
-    if ((error as { code?: string })?.code !== 'P2002') throw error
+    // Unique-violation = already subscribed (or a concurrent signup
+    // won the race). Same response either way. Detected by code or
+    // message because driver adapters surface it inconsistently.
+    const code = (error as { code?: string })?.code
+    const message = error instanceof Error ? error.message : ''
+    if (code !== 'P2002' && !/unique constraint/i.test(message)) throw error
   }
   return { ok: true }
 }

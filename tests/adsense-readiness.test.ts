@@ -221,3 +221,13 @@ test('newsletter: non-P2002 store errors still propagate', async () => {
   }
   await assert.rejects(() => subscribeEmail(store, 'x@example.com', 'test'), /database unavailable/)
 })
+
+test('newsletter: unique-violation detected by message when code is absent', async () => {
+  const store = {
+    async upsertSubscriber() {
+      throw new Error('Unique constraint failed on the fields: (`email`)')
+    },
+    async deleteSubscriber() {},
+  }
+  assert.deepEqual(await subscribeEmail(store, 'dup2@example.com', 'test'), { ok: true })
+})
