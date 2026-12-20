@@ -4,16 +4,13 @@ import { OPEN_COOKIE_SETTINGS_EVENT } from './CookieConsent'
 
 /**
  * Footer control that reopens the cookie consent banner so visitors
- * can change their choice. Rendered only when a Google tag is
- * configured and Google's certified CMP is not handling consent.
+ * can change their choice. Always rendered (the Cookie Policy points
+ * here) unless Google's certified CMP is handling consent instead.
  */
 export function CookieSettingsButton() {
-  const hasGoogleTags = Boolean(
-    process.env.NEXT_PUBLIC_ADSENSE_CLIENT || process.env.NEXT_PUBLIC_GA_ID
-  )
   const googleCmpEnabled = process.env.NEXT_PUBLIC_GOOGLE_CMP === '1'
 
-  if (!hasGoogleTags || googleCmpEnabled) return null
+  if (googleCmpEnabled) return null
 
   return (
     <button

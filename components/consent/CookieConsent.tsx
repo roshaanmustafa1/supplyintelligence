@@ -50,7 +50,7 @@ function readStoredChoice(): ConsentChoice | null {
   }
 }
 
-export function CookieConsent() {
+export function CookieConsent({ autoShow = true }: { autoShow?: boolean }) {
   const [dismissed, setDismissed] = useState(false)
   const [reopened, setReopened] = useState(false)
   // localStorage only exists on the client; render nothing until mounted.
@@ -86,6 +86,9 @@ export function CookieConsent() {
   }
 
   if (!isMounted || dismissed || (storedChoice && !reopened)) return null
+  // Without a configured Google tag there is nothing to consent to yet:
+  // never auto-show, but still open when the footer button asks.
+  if (!autoShow && !reopened) return null
 
   return (
     <div
@@ -95,8 +98,10 @@ export function CookieConsent() {
     >
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-16">
         <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
-          We use cookies to operate this site, measure readership, and support advertising
-          (including Google AdSense). You can accept or decline non-essential cookies. See our{' '}
+          {autoShow
+            ? 'We use cookies to operate this site, measure readership, and support advertising (including Google AdSense). You can accept or decline non-essential cookies.'
+            : 'This site does not currently use analytics or advertising cookies. You can record your preference now; it will apply if that changes.'}{' '}
+          See our{' '}
           <Link href="/cookie-policy" className="font-medium text-brand-sky hover:underline">
             Cookie Policy
           </Link>{' '}

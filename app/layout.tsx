@@ -148,7 +148,7 @@ gtag('config', '${gaId}');`}
         <ThemeProvider>
           {children}
         </ThemeProvider>
-        {hasGoogleTags && !googleCmpEnabled && <CookieConsent />}
+        {!googleCmpEnabled && <CookieConsent autoShow={hasGoogleTags} />}
       </body>
     </html>
   )

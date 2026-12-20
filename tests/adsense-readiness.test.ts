@@ -199,3 +199,25 @@ test('rate limit: client IP trust differs between Vercel and Passenger', () => {
   const bareRequest = new Request('https://example.com/api/contact')
   assert.equal(getClientIp(bareRequest, {}), 'unknown')
 })
+
+test('newsletter: unique-violation (P2002) is treated as already subscribed', async () => {
+  const store = {
+    async upsertSubscriber() {
+      const err = new Error('Unique constraint failed') as Error & { code?: string }
+      err.code = 'P2002'
+      throw err
+    },
+    async deleteSubscriber() {},
+  }
+  assert.deepEqual(await subscribeEmail(store, 'dup@example.com', 'test'), { ok: true })
+})
+
+test('newsletter: non-P2002 store errors still propagate', async () => {
+  const store = {
+    async upsertSubscriber() {
+      throw new Error('database unavailable')
+    },
+    async deleteSubscriber() {},
+  }
+  await assert.rejects(() => subscribeEmail(store, 'x@example.com', 'test'), /database unavailable/)
+})

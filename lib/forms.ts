@@ -112,11 +112,10 @@ export interface NewsletterStore {
 
 export const prismaNewsletterStore: NewsletterStore = {
   async upsertSubscriber(email, source) {
-    await prisma.newsletterSubscriber.upsert({
-      where: { email },
-      create: { email, source },
-      update: {},
-    })
+    // Plain create, not upsert: a unique-violation (P2002) means the
+    // address is already subscribed and is treated as success by
+    // subscribeEmail. This stays a single statement and is race-safe.
+    await prisma.newsletterSubscriber.create({ data: { email, source } })
   },
   async deleteSubscriber(email) {
     await prisma.newsletterSubscriber.deleteMany({ where: { email } })
@@ -132,7 +131,13 @@ export async function subscribeEmail(
   email: string,
   source: string
 ): Promise<{ ok: true }> {
-  await store.upsertSubscriber(email, source)
+  try {
+    await store.upsertSubscriber(email, source)
+  } catch (error) {
+    // P2002 = unique constraint violation: already subscribed (or a
+    // concurrent signup won the race). Same response either way.
+    if ((error as { code?: string })?.code !== 'P2002') throw error
+  }
   return { ok: true }
 }
 
