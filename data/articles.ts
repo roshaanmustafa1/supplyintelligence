@@ -79,9 +79,11 @@ export const articles: Article[] = importedArticles.map((article, index) => ({
   seoDescription: article.excerpt,
   author: {
     name: article.authorName,
-    role: 'Supply Chain & Procurement Professional',
-    bio: 'Raza Mustafa shares practical perspectives on supply chain, procurement, artificial intelligence, and project delivery.',
-    avatar: importedArticles[0].avatar,
+    // No invented role, bio, or borrowed avatar: real author profiles
+    // come from the database (see lib/services/article.service.ts).
+    role: '',
+    bio: 'Contributor to Supply Intelligence.',
+    avatar: undefined,
   },
   bodyHtml: article.bodyHtml,
   keyTakeaways: [],

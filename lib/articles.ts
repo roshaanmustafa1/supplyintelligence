@@ -8,7 +8,7 @@ export type { Article }
 const publicRelations = {
   category: true,
   categoryLinks: { include: { category: { select: { slug: true } } } },
-  author: { select: { name: true, role: true, avatar: true, bio: true, jobTitle: true } },
+  author: { select: { name: true, role: true, avatar: true, bio: true, jobTitle: true, slug: true } },
   articleTags: { include: { tag: true } },
 } as const
 

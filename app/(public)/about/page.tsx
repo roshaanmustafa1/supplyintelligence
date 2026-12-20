@@ -106,11 +106,11 @@ export default function AboutPage() {
                 Our Editorial Approach
               </h2>
               <p>
-                We publish original analysis grounded in operational practice. Articles are
-                reviewed for accuracy, clarity, and usefulness before publication, and we correct
-                errors openly when they are brought to our attention. Advertising, where it
-                appears, is kept separate from editorial decisions: no advertiser influences what
-                we cover or what we conclude.
+                We publish original analysis grounded in operational practice. Our editorial
+                standards — set out in full in our Editorial Policy — cover sourcing, review
+                before publication, and correcting errors when they are brought to our
+                attention. Advertising, where it appears, is kept separate from editorial
+                decisions.
               </p>
               <p>
                 You can read the standards behind every article in our{' '}
@@ -146,8 +146,8 @@ export default function AboutPage() {
               <p>
                 We welcome practitioner contributions: field studies, quantitative sourcing
                 rubrics, and post-mortems from real operations. If you have a manuscript idea, a
-                correction to report, a question about a template, or a partnership proposal, our
-                editorial desk reads every message.
+                correction to report, a question about a template, or a partnership proposal,
+                send it through the contact form or by email.
               </p>
               <p>
                 Use the{' '}
@@ -161,7 +161,7 @@ export default function AboutPage() {
                 >
                   contact@supplyintelligence.org
                 </a>
-                . We aim to reply within one business day.
+                . We read every message submitted through the contact form.
               </p>
             </div>
           </section>

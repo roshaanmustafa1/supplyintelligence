@@ -129,6 +129,9 @@ export async function getArticles(options: ArticleFilterOptions = {}) {
             email: true,
             avatar: true,
             role: true,
+            bio: true,
+            jobTitle: true,
+            slug: true,
           },
         },
         articleTags: {
@@ -161,6 +164,9 @@ export const PUBLIC_USER_SELECT = {
   name: true,
   avatar: true,
   role: true,
+  bio: true,
+  jobTitle: true,
+  slug: true,
 } as const
 
 export const SAFE_USER_SELECT = {
@@ -169,6 +175,9 @@ export const SAFE_USER_SELECT = {
   email: true,
   avatar: true,
   role: true,
+  bio: true,
+  jobTitle: true,
+  slug: true,
 } as const
 
 export function sanitizeArticleResponse<T>(
@@ -483,6 +492,7 @@ interface ArticleRecordForPublic {
     avatar?: string | null
     bio?: string | null
     jobTitle?: string | null
+    slug?: string | null
   } | null
   articleTags?: Array<{ tag: { name: string; slug?: string } }>
 }
@@ -535,12 +545,14 @@ export function toPublicArticle(article: ArticleRecordForPublic): PublicArticle 
     seoDescription: article.seoDescription || article.excerpt || '',
     author: {
       name: article.author?.name || 'Supply Intelligence Editorial Board',
-      role:
-        article.author?.jobTitle ||
-        (article.author?.role === 'SUPER_ADMIN' ? 'Editor-in-Chief' : 'Editorial Contributor'),
+      // Only show a job title the author actually set; never derive
+      // one from the system role.
+      role: article.author?.jobTitle || '',
       bio: article.author?.bio || 'Contributor to Supply Intelligence.',
       avatar: article.author?.avatar || undefined,
-      slug: article.author?.name ? slugifyTagName(article.author.name) : undefined,
+      slug:
+        article.author?.slug ||
+        (article.author?.name ? slugifyTagName(article.author.name) : undefined),
     },
     bodyHtml: sanitizeArticleHtml(article.bodyHtml || ''),
     keyTakeaways: [],

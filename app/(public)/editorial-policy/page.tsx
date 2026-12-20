@@ -36,7 +36,7 @@ export default function EditorialPolicyPage() {
           heading: 'Sourcing and Accuracy',
           paragraphs: [
             'Claims, figures, and benchmarks in our articles should be traceable to identifiable sources — operational data, published research, industry reporting, or documented practitioner experience. We distinguish between established fact, reported figures, and our own estimates or opinions, and we state assumptions where a number depends on them.',
-            'Where commercial details from case studies could identify a company or individual, we anonymize them unless publication is expressly authorized.',
+            'Contributors should anonymize commercial details that could identify a company or individual unless publication is expressly authorized, and should flag anything that must stay confidential when submitting.',
           ],
         },
         {
@@ -48,8 +48,8 @@ export default function EditorialPolicyPage() {
         {
           heading: 'Corrections Policy',
           paragraphs: [
-            'When we get something wrong, we correct it. Material corrections are made promptly in the article or template concerned, and significant changes are noted so readers can see what changed. Minor typographical fixes may be made without a note.',
-            'If you believe we have published an error, please report it to contact@supplyintelligence.org with the article title and the specific claim in question. Urgent research corrections are escalated for immediate review.',
+            'When we get something wrong, we correct it. Material corrections are made in the article or template concerned, and significant changes are noted so readers can see what changed. Minor typographical fixes may be made without a note.',
+            'If you believe we have published an error, please report it to contact@supplyintelligence.org with the article title and the specific claim in question.',
           ],
         },
         {
@@ -80,7 +80,7 @@ export default function EditorialPolicyPage() {
         {
           heading: 'Report an Error or Concern',
           paragraphs: [
-            'To report an error, raise an editorial concern, or propose a correction, contact the editorial desk at contact@supplyintelligence.org or through the contact form on this Site. We read every message and aim to reply within one business day.',
+            'To report an error, raise an editorial concern, or propose a correction, contact the editorial desk at contact@supplyintelligence.org or through the contact form on this Site. Messages submitted through the form are stored for the editorial desk; please include the article title and the specific claim so the report can be checked.',
           ],
         },
       ]}

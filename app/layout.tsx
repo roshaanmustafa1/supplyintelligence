@@ -65,7 +65,7 @@ export const metadata: Metadata = {
         url: '/images/hero-container-ship.jpg',
         width: 1200,
         height: 630,
-        alt: 'Supply Intelligence - Leading Editorial Platform for Procurement and Logistics',
+        alt: 'Supply Intelligence — procurement and logistics analysis',
       },
     ],
   },
@@ -98,6 +98,10 @@ export default function RootLayout({
   const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT
   const gaId = process.env.NEXT_PUBLIC_GA_ID
   const hasGoogleTags = Boolean(adsenseClient || gaId)
+  // Set NEXT_PUBLIC_GOOGLE_CMP=1 once Google's certified CMP (Funding
+  // Choices) is enabled in AdSense. The custom banner is not a
+  // certified CMP, and hiding it then prevents two banners at once.
+  const googleCmpEnabled = process.env.NEXT_PUBLIC_GOOGLE_CMP === '1'
 
   return (
     <html
@@ -144,7 +148,7 @@ gtag('config', '${gaId}');`}
         <ThemeProvider>
           {children}
         </ThemeProvider>
-        <CookieConsent />
+        {hasGoogleTags && !googleCmpEnabled && <CookieConsent />}
       </body>
     </html>
   )

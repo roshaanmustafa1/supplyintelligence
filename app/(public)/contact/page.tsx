@@ -39,7 +39,7 @@ const topics = [
   {
     icon: Briefcase,
     title: 'Advisory & Toolkits',
-    text: 'Questions about templates, artifacts, or sourcing diagnostic workshops.',
+    text: 'Questions about templates, artifacts, or using our published guidance.',
   },
   {
     icon: Newspaper,
@@ -57,22 +57,22 @@ const faqs = [
   {
     question: 'What types of manuscripts does Supply Intelligence accept?',
     answer:
-      'We review empirical field studies, quantitative sourcing rubrics, and practitioner post-mortems. Submissions must present primary operational datasets and avoid promotional vendor bias.',
+      'We welcome field studies, quantitative sourcing rubrics, and practitioner post-mortems grounded in real operations. Submissions should show their evidence and avoid promotional vendor bias.',
   },
   {
     question: 'How do you safeguard proprietary supplier data in case studies?',
     answer:
-      'All commercial metrics, vendor names, and sensitive contract clauses can be indexed under strict non-disclosure anonymization protocols before peer review.',
+      'You may anonymize commercial metrics, vendor names, and sensitive contract clauses before submitting. Tell us in your message what must stay confidential so we can handle it accordingly.',
   },
   {
-    question: 'Can academic institutions and media outlets cite Supply Intelligence indices?',
+    question: 'Can academic institutions and media outlets cite Supply Intelligence?',
     answer:
-      'Yes. Our freight telemetry, sourcing matrices, and market diagnostic models may be cited with formal attribution to Supply Intelligence and a link to the original research artifact.',
+      'Yes. You may cite our published articles and templates with attribution to Supply Intelligence and a link to the original page. For anything beyond fair quotation, contact us first.',
   },
   {
     question: 'What is the standard editorial turnaround time?',
     answer:
-      'Editorial submissions and advisory inquiries are acknowledged within 1 business day. Formal peer review of submitted manuscripts typically spans 5 to 7 business days.',
+      'Submissions are reviewed by the editorial desk for fit with our coverage areas, accuracy, and clarity. Timelines vary with the depth of review a submission requires, so we do not promise a fixed turnaround.',
   },
 ]
 
@@ -83,13 +83,13 @@ export default function ContactPage() {
       <PageHeroBanner
         eyebrow="Editorial Desk & Advisory Inquiries"
         title="Connect With Our Research & Editorial Board"
-        description="Whether submitting a field study manuscript, requesting customized sourcing diagnostic workshops, or seeking press commentary, our team is just an email away."
+        description="Whether submitting a field study manuscript, asking about a template, or seeking press commentary, you can reach the editorial desk here."
         breadcrumbs={[{ label: 'Contact' }]}
         badge={
           <div className="flex flex-wrap items-center gap-3 bg-slate-900/80 border border-slate-700/80 p-3 sm:p-4 rounded-xl backdrop-blur-xs">
             <div className="flex items-center gap-2 pr-4 border-r border-slate-700 text-xs text-slate-300">
               <Clock className="size-4 text-brand-sky" />
-              <span>SLA: <strong className="text-white">1 Business Day</strong></span>
+              <span>Editorial desk</span>
             </div>
             <div className="flex items-center gap-2 text-xs text-slate-300">
               <Mail className="size-4 text-brand-sky" />
@@ -180,7 +180,7 @@ export default function ContactPage() {
                 <span>Response Time</span>
               </div>
               <p className="leading-relaxed">
-                We read every message and aim to reply within one business day. Urgent research corrections are escalated immediately.
+                Messages submitted through this form are stored for the editorial desk. Please include the article title and the specific claim when reporting a correction.
               </p>
             </div>
           </aside>
