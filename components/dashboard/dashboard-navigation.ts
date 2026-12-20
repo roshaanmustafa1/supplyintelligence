@@ -28,6 +28,7 @@ export const dashboardNavigation: DashboardNavSection[] = [
     { title: 'Tags', href: '/dashboard/tags', icon: Tags },
     { title: 'Media Library', href: '/dashboard/media', icon: Image },
     { title: 'Contact Inquiries', href: '/dashboard/inquiries', icon: Mail },
+    { title: 'Newsletter Subscribers', href: '/dashboard/subscribers', icon: Users },
   ] },
   { title: 'AI & AUTOMATION', tab: 'AI & Automation', items: [
     { title: 'AI Content Studio', href: '/dashboard/ai-studio', icon: Sparkles, badge: 'AI STUDIO' },
