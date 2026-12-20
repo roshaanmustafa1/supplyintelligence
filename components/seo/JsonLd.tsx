@@ -4,7 +4,7 @@ interface OrganizationJsonLdProps {
   url?: string
 }
 
-export function OrganizationJsonLd({ url = 'https://supplyintelligence.com' }: OrganizationJsonLdProps) {
+export function OrganizationJsonLd({ url = 'https://supplyintelligence.org' }: OrganizationJsonLdProps) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'NewsMediaOrganization',
@@ -28,7 +28,7 @@ interface WebSiteJsonLdProps {
   url?: string
 }
 
-export function WebSiteJsonLd({ url = 'https://supplyintelligence.com' }: WebSiteJsonLdProps) {
+export function WebSiteJsonLd({ url = 'https://supplyintelligence.org' }: WebSiteJsonLdProps) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -59,7 +59,7 @@ interface ArticleJsonLdProps {
 
 export function ArticleJsonLd({
   article,
-  url = 'https://supplyintelligence.com',
+  url = 'https://supplyintelligence.org',
 }: ArticleJsonLdProps) {
   const articleUrl = `${url}/articles/${article.slug}`
   const imageUrl = article.image.startsWith('http')

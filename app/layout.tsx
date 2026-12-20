@@ -24,7 +24,7 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://supplyintelligence.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://supplyintelligence.org'),
   title: {
     default: 'Supply Intelligence | Supply Chain, Procurement & AI',
     template: '%s | Supply Intelligence',
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://supplyintelligence.com',
+    url: 'https://supplyintelligence.org',
     siteName: 'Supply Intelligence',
     title: 'Supply Intelligence | Supply Chain, Procurement & AI',
     description:

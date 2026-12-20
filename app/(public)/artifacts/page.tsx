@@ -11,14 +11,14 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/artifacts' },
-  title: 'Artifacts & Templates | Supply Intelligence',
+  title: 'Artifacts & Templates',
   description:
     'Practical supply chain resources designed to simplify procurement, supplier evaluation, inventory management, and operational decision-making.',
   openGraph: {
     title: 'Artifacts & Templates | Supply Intelligence',
     description:
       'Practical supply chain resources designed to simplify procurement, supplier evaluation, inventory management, and operational decision-making.',
-    url: 'https://supplyintelligence.com/artifacts',
+    url: 'https://supplyintelligence.org/artifacts',
   },
 }
 
