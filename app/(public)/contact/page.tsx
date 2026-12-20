@@ -17,14 +17,14 @@ import { NewsletterSection } from '@/components/home/NewsletterSection'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/contact' },
-  title: 'Contact Us & Editorial Inquiries | Supply Intelligence',
+  title: 'Contact Us & Editorial Inquiries',
   description:
     'Connect with the Supply Intelligence editorial board, submit practitioner manuscripts, request advisory consultations, or get in touch with our team.',
   openGraph: {
     title: 'Contact Us & Editorial Inquiries | Supply Intelligence',
     description:
       'Connect with the Supply Intelligence editorial board, submit practitioner manuscripts, request advisory consultations, or get in touch with our team.',
-    url: 'https://supplyintelligence.com/contact',
+    url: 'https://supplyintelligence.org/contact',
   },
 }
 

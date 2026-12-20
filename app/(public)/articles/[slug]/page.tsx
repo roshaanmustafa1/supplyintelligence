@@ -23,15 +23,15 @@ export async function generateMetadata({
 
   if (!article) {
     return {
-      title: 'Article Not Found | Supply Intelligence',
+      title: 'Article Not Found',
       description: 'The requested article could not be found.',
     }
   }
 
-  const url = `https://supplyintelligence.com/articles/${article.slug}`
+  const url = `https://supplyintelligence.org/articles/${article.slug}`
 
   return {
-    title: article.seoTitle || `${article.title} | Supply Intelligence`,
+    title: (article.seoTitle || article.title).replace(/\s*\|\s*Supply Intelligence\s*$/i, ''),
     description: article.seoDescription || article.excerpt,
     alternates: { canonical: `/articles/${article.slug}` },
     keywords: article.tags,

@@ -8,14 +8,14 @@ import { NewsletterSection } from '@/components/home/NewsletterSection'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/articles' },
-  title: 'Articles & Editorial Archive | Supply Intelligence',
+  title: 'Articles & Editorial Archive',
   description:
     'Comprehensive archive of practical insights, frameworks, and field perspectives on procurement, supply chain orchestration, AI, and project delivery.',
   openGraph: {
     title: 'Articles & Editorial Archive | Supply Intelligence',
     description:
       'Comprehensive archive of practical insights, frameworks, and field perspectives on procurement, supply chain orchestration, AI, and project delivery.',
-    url: 'https://supplyintelligence.com/articles',
+    url: 'https://supplyintelligence.org/articles',
   },
 }
 
