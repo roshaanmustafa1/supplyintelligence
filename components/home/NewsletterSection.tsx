@@ -1,15 +1,15 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import Image from 'next/image'
-import { Mail, CheckCircle2, ArrowRight, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, ArrowRight, ShieldCheck } from 'lucide-react'
 import { Container } from '@/components/common/Container'
 
 export function NewsletterSection() {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'submitted' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
-  const [alreadySubscribed, setAlreadySubscribed] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -40,7 +40,6 @@ export function NewsletterSection() {
         return
       }
 
-      setAlreadySubscribed(Boolean(data.alreadySubscribed))
       setStatus('submitted')
     } catch {
       setStatus('error')
@@ -77,22 +76,24 @@ export function NewsletterSection() {
               </div>
 
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.025em] text-white leading-tight">
-                Empirical trade, freight, and procurement telemetry delivered weekly.
+                Supply chain, freight, and procurement analysis from the Supply Intelligence editorial desk.
               </h2>
 
               <p className="text-sm sm:text-base leading-relaxed text-slate-300 max-w-xl">
-                Join over 14,000 procurement VPs, supply chain directors, and logistics architects receiving verified market rates, risk models, and strategic operational case analyses every Thursday.
+                Join the list to hear about new articles and template releases on procurement strategy, supply chain resilience, and AI-driven operations. Our newsletter has not launched yet, so signing up today will not bring any mail until it does.
               </p>
 
               <div className="flex flex-wrap items-center gap-y-2 gap-x-4 pt-2 text-xs text-slate-400 font-medium">
                 <span className="flex items-center gap-1.5">
                   <ShieldCheck className="size-3.5 text-brand-sky" />
-                  <span>Verified Practitioner Data</span>
+                  <span>Your email stays with us</span>
                 </span>
                 <span className="text-slate-600">&bull;</span>
-                <span>Zero Commercial Spam</span>
+                <span>No mail until launch</span>
                 <span className="text-slate-600">&bull;</span>
-                <span>Unsubscribe Anytime</span>
+                <Link href="/unsubscribe" className="hover:text-white underline-offset-2 hover:underline">
+                  Unsubscribe anytime
+                </Link>
               </div>
             </div>
 
@@ -106,12 +107,15 @@ export function NewsletterSection() {
                   <CheckCircle2 className="size-5 text-brand-sky shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <h3 className="font-semibold text-sm text-white">
-                      {alreadySubscribed ? 'Already Subscribed' : 'Subscription Confirmed'}
+                      You&apos;re on the list
                     </h3>
                     <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                      {alreadySubscribed
-                        ? 'This email address is already on our subscriber list. The latest executive dispatch will arrive in your inbox this Thursday morning.'
-                        : 'Thank you for joining Supply Intelligence. The latest executive dispatch will arrive in your inbox this Thursday morning.'}
+                      Thank you for signing up. Our newsletter has not launched yet, so you
+                      will not receive mail until it does. You can{' '}
+                      <Link href="/unsubscribe" className="underline hover:text-white">
+                        unsubscribe
+                      </Link>{' '}
+                      at any time.
                     </p>
                   </div>
                 </div>
@@ -156,7 +160,11 @@ export function NewsletterSection() {
                   )}
 
                   <p className="text-[11px] text-slate-400 leading-relaxed">
-                    By subscribing, you agree to receive editorial dispatches from Supply Intelligence. Strictly no third-party lists.
+                    By subscribing, you agree to receive editorial dispatches from Supply Intelligence. Strictly no third-party lists. You can{' '}
+                    <Link href="/unsubscribe" className="font-medium text-brand-sky hover:underline">
+                      unsubscribe at any time
+                    </Link>
+                    .
                   </p>
                 </form>
               )}

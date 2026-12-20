@@ -1,10 +1,16 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
+import { isValidEmail, normalizeEmail, prismaNewsletterStore, subscribeEmail } from '@/lib/forms'
+import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rate-limit'
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const HOUR_MS = 60 * 60 * 1000
 
 export async function POST(request: Request) {
   try {
+    const ipLimit = await checkRateLimit('newsletter-ip', getClientIp(request), 5, HOUR_MS)
+    if (!ipLimit.allowed) {
+      return rateLimitResponse(ipLimit.retryAfterSeconds)
+    }
+
     const body = await request.json().catch(() => null)
     if (!body || typeof body !== 'object') {
       return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
@@ -12,35 +18,30 @@ export async function POST(request: Request) {
 
     // Honeypot: silently accept bot submissions without saving.
     if (typeof body.website === 'string' && body.website.trim() !== '') {
-      return NextResponse.json({ ok: true, alreadySubscribed: false })
+      return NextResponse.json({ ok: true })
     }
 
-    const email =
-      typeof body.email === 'string' ? body.email.trim().toLowerCase().slice(0, 254) : ''
+    const email = normalizeEmail(body.email)
     const source =
       typeof body.source === 'string' ? body.source.trim().slice(0, 60) : 'website'
 
-    if (!email || !EMAIL_REGEX.test(email)) {
+    if (!email || !isValidEmail(email)) {
       return NextResponse.json(
-        { error: 'Please enter a valid business email address.' },
+        { error: 'Please enter a valid email address.' },
         { status: 400 }
       )
     }
 
-    const existing = await prisma.newsletterSubscriber.findUnique({
-      where: { email },
-      select: { id: true },
-    })
-
-    if (existing) {
-      return NextResponse.json({ ok: true, alreadySubscribed: true })
+    const emailLimit = await checkRateLimit('newsletter-email', email, 3, HOUR_MS)
+    if (!emailLimit.allowed) {
+      return rateLimitResponse(emailLimit.retryAfterSeconds)
     }
 
-    await prisma.newsletterSubscriber.create({
-      data: { email, source: source || 'website' },
-    })
+    // The response is identical whether the address is new or already
+    // subscribed, and the upsert makes simultaneous signups safe.
+    const result = await subscribeEmail(prismaNewsletterStore, email, source || 'website')
 
-    return NextResponse.json({ ok: true, alreadySubscribed: false })
+    return NextResponse.json(result)
   } catch (error) {
     console.error('Error subscribing to newsletter:', error)
     return NextResponse.json(

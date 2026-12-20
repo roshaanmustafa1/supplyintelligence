@@ -91,15 +91,15 @@ export function ContactForm() {
           <CheckCircle2 className="size-8" />
         </div>
         <h3 className="text-2xl font-bold text-slate-900 mb-2">
-          Inquiry Successfully Dispatched
+          Inquiry Received
         </h3>
         <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed mb-6">
-          Thank you, <span className="font-semibold text-slate-900">{formData.name}</span>. Your inquiry has been routed to our <span className="font-semibold text-slate-900">{inquiryOptions.find((i) => i.value === formData.inquiryType)?.label}</span> desk.
+          Thank you, <span className="font-semibold text-slate-900">{formData.name}</span>. Your inquiry has been saved for our <span className="font-semibold text-slate-900">{inquiryOptions.find((i) => i.value === formData.inquiryType)?.label}</span> desk.
         </p>
 
         <div className="inline-block p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-500 mb-6">
           <p className="font-semibold text-slate-700">Ticket Reference: #SI-{ticketId}</p>
-          <p className="mt-0.5">Estimated response time: Within 1 business day</p>
+          <p className="mt-0.5">Please keep this reference for any follow-up.</p>
         </div>
 
         <div>
