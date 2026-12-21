@@ -40,9 +40,9 @@ export default function EditorialPolicyPage() {
           ],
         },
         {
-          heading: 'Review Before Publication',
+          heading: 'Editorial Standards',
           paragraphs: [
-            'Articles and templates are reviewed before publication for factual accuracy, clarity, and practical usefulness. Review includes checking that figures are internally consistent, that template formulas and fields behave as described, and that guidance reflects how the underlying process (for example, a three-way match or a bid evaluation) actually works in practice.',
+            'Our editorial standard is that articles and templates are accurate, clear, and practically useful. Figures should be internally consistent, template formulas and fields should behave as described, and guidance should reflect how the underlying process (for example, a three-way match or a bid evaluation) actually works in practice.',
           ],
         },
         {
@@ -61,8 +61,8 @@ export default function EditorialPolicyPage() {
         {
           heading: 'Use of AI Tools',
           paragraphs: [
-            'We may use artificial intelligence tools to assist with research, outlining, drafting, and production tasks such as formatting and summarization. AI assistance does not replace editorial judgment: content is reviewed by a human editor for accuracy, sourcing, and clarity before publication, and the editorial responsibility for published content rests with Supply Intelligence, not with any tool.',
-            'We do not publish AI-generated claims, figures, or citations without human verification against identifiable sources.',
+            'We may use artificial intelligence tools to assist with research, outlining, drafting, and production tasks such as formatting and summarization. These tools do not replace editorial judgment, and published content remains the responsibility of its named author.',
+            'AI output is not treated as a source of record. Figures, claims, and citations drawn from external research must be attributed to identifiable sources.',
           ],
         },
         {
