@@ -16,9 +16,9 @@ import {
   AlertCircle,
   FolderOpen,
 } from 'lucide-react'
-import { ArtifactCard } from './ArtifactCard'
+import { ArtifactFamilyCard } from './ArtifactFamilyCard'
 import { cn } from '@/lib/utils'
-import type { PublicResourceDTO } from '@/lib/services/resource.service'
+import type { ArtifactFamilyGroup } from '@/lib/artifact-families'
 
 interface CategoryOption {
   id: string
@@ -27,7 +27,7 @@ interface CategoryOption {
 }
 
 interface ArtifactsFilterProps {
-  initialResources: PublicResourceDTO[]
+  initialFamilies: ArtifactFamilyGroup[]
   categories: CategoryOption[]
   total: number
   currentPage: number
@@ -59,7 +59,7 @@ const FORMAT_ICON_TINT: Record<string, string> = {
 }
 
 export function ArtifactsFilter({
-  initialResources,
+  initialFamilies,
   categories,
   total,
   currentPage,
@@ -137,8 +137,8 @@ export function ArtifactsFilter({
     updateUrlParams({ page: newPage.toString() })
   }
 
-  // Server-side filtering produces exact paginated records matching type, format, category and search query
-  const displayedResources = initialResources
+  // Server-side filtering produces exact paginated template families matching type, format, category and search query
+  const displayedFamilies = initialFamilies
 
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
@@ -291,16 +291,16 @@ export function ArtifactsFilter({
       )}
 
       {/* Catalog Grid or Empty States */}
-      {displayedResources.length > 0 ? (
+      {displayedFamilies.length > 0 ? (
         <div className="space-y-8">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <span>Showing {displayedResources.length} of {total} published resources</span>
+            <span>Showing {displayedFamilies.length} of {total} template families</span>
             <span>Page {currentPage} of {Math.max(1, totalPages)}</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {displayedResources.map((resource) => (
-              <ArtifactCard key={resource.id} resource={resource} />
+            {displayedFamilies.map((family) => (
+              <ArtifactFamilyCard key={family.familySlug} family={family} />
             ))}
           </div>
 

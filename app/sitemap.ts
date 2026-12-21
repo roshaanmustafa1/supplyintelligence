@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next'
 import { prisma } from '@/lib/db'
 import { listAuthorsWithPublishedArticles } from '@/lib/authors'
+import { groupSitemapRowsByFamily } from '@/lib/artifact-families'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,9 +31,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }))
 
-  const resourceEntries: MetadataRoute.Sitemap = resources.map((resource: SitemapRow) => ({
-    url: `${baseUrl}/artifacts/${resource.slug}`,
-    lastModified: resource.updatedAt,
+  // One sitemap entry per template family; the old per-format URLs
+  // permanently redirect to the family page and stay out of the sitemap.
+  const resourceEntries: MetadataRoute.Sitemap = groupSitemapRowsByFamily(
+    resources,
+  ).map((family) => ({
+    url: `${baseUrl}/artifacts/${family.familySlug}`,
+    lastModified: family.lastModified,
     changeFrequency: 'weekly',
     priority: 0.7,
   }))

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { cache } from 'react'
+import { notFound, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import {
   Download,
@@ -9,7 +10,6 @@ import {
 import {
   getResourceBySlug,
   getResourceById,
-  toPublicResource,
   listPublicResources,
 } from '@/lib/services/resource.service'
 import { Container } from '@/components/common/Container'
@@ -17,10 +17,17 @@ import { PageHeroBanner } from '@/components/common/PageHeroBanner'
 import { ArtifactPreview } from '@/components/artifacts/ArtifactPreview'
 import { RelatedArtifacts } from '@/components/artifacts/RelatedArtifacts'
 import { NewsletterSection } from '@/components/home/NewsletterSection'
-import { formatBytes, formatResourceDate, getFileFormatInfo } from '@/lib/resource-utils'
+import { formatBytes, formatResourceDate } from '@/lib/resource-utils'
 import { cn } from '@/lib/utils'
 import { getArtifactFamilyContent, getArtifactFamilySlug } from '@/lib/artifact-content'
 import { getArtifactFormatContent } from '@/lib/artifact-format-content'
+import {
+  findFamilyGroup,
+  getArtifactRedirectTarget,
+  groupResourcesByFamily,
+  stripFormatTitleSuffix,
+  type ArtifactFamilyGroup,
+} from '@/lib/artifact-families'
 import { getAllArticles } from '@/lib/articles'
 
 export const dynamic = 'force-dynamic'
@@ -31,49 +38,73 @@ interface ArtifactDetailPageProps {
   }>
 }
 
+/**
+ * Resolves a public artifact slug to its template family. Per-format
+ * slugs (e.g. `<family>-xlsx`) resolve to the family; the page redirects
+ * them permanently, and next.config.ts answers the known ones with a
+ * 301 before this code runs. A resource id (legacy links) resolves to
+ * that resource's family.
+ */
+const resolveFamily = cache(async (
+  slug: string,
+): Promise<{ family: ArtifactFamilyGroup; groups: ArtifactFamilyGroup[] } | null> => {
+  const allResources = await listPublicResources({ limit: 200, sort: 'newest' })
+  const groups = groupResourcesByFamily(allResources.data)
+  const family = findFamilyGroup(groups, getArtifactFamilySlug(slug))
+  if (family) return { family, groups }
+
+  const byId = await getResourceById(slug, { includeUnpublished: false })
+  if (byId && byId.status === 'PUBLISHED') {
+    const byIdFamily = findFamilyGroup(groups, getArtifactFamilySlug(byId.slug))
+    if (byIdFamily) return { family: byIdFamily, groups }
+  }
+  return null
+})
+
 export async function generateMetadata({
   params,
 }: ArtifactDetailPageProps): Promise<Metadata> {
   const { slug } = await params
+  const resolved = await resolveFamily(slug)
 
-  // Safe resolution: lookup by slug first, fallback to id if CUID passed
-  let resource = await getResourceBySlug(slug, { includeUnpublished: false })
-  if (!resource) {
-    resource = await getResourceById(slug, { includeUnpublished: false })
-  }
-
-  if (!resource || resource.status !== 'PUBLISHED') {
+  if (!resolved) {
     return {
       title: 'Resource Not Found',
       description: 'The requested supply chain resource or template could not be found.',
     }
   }
 
-  const dto = toPublicResource(resource)
-  const url = `https://supplyintelligence.org/artifacts/${dto.slug}`
-  const title = (dto.seoTitle || dto.title).replace(/\s*\|\s*Supply Intelligence\s*$/i, '')
+  const { family } = resolved
+  const representative = family.representative
+  const url = `https://supplyintelligence.org/artifacts/${family.familySlug}`
+  const title = stripFormatTitleSuffix(
+    (representative.seoTitle || representative.title).replace(
+      /\s*\|\s*Supply Intelligence\s*$/i,
+      '',
+    ),
+  )
   const socialTitle = `${title} | Supply Intelligence`
   const description =
-    dto.seoDescription ||
-    dto.description ||
+    representative.seoDescription ||
+    family.description ||
     'Download battle-tested supply chain templates, diagnostics, and operational frameworks.'
 
   return {
     title,
     description,
-    alternates: { canonical: `/artifacts/${dto.slug}` },
+    alternates: { canonical: `/artifacts/${family.familySlug}` },
     openGraph: {
       type: 'website',
       url,
       title: socialTitle,
       description,
-      images: dto.thumbnail ? [{ url: dto.thumbnail }] : undefined,
+      images: family.thumbnail ? [{ url: family.thumbnail }] : undefined,
     },
     twitter: {
       card: 'summary_large_image',
       title: socialTitle,
       description,
-      images: dto.thumbnail ? [dto.thumbnail] : undefined,
+      images: family.thumbnail ? [family.thumbnail] : undefined,
     },
   }
 }
@@ -81,44 +112,61 @@ export async function generateMetadata({
 export default async function ArtifactDetailPage({ params }: ArtifactDetailPageProps) {
   const { slug } = await params
 
-  let rawResource = await getResourceBySlug(slug, { includeUnpublished: false })
-  if (!rawResource) {
-    rawResource = await getResourceById(slug, { includeUnpublished: false })
+  // Old per-format URLs permanently redirect to the family page.
+  // next.config.ts answers known families with a 301 first; this covers
+  // any other format slug.
+  const redirectTarget = getArtifactRedirectTarget(slug)
+  if (redirectTarget) {
+    permanentRedirect(redirectTarget)
   }
 
-  // Strictly enforce: unpublished resources return 404
-  if (!rawResource || rawResource.status !== 'PUBLISHED') {
+  const resolved = await resolveFamily(slug)
+  if (!resolved) {
     notFound()
   }
-
-  const resource = toPublicResource(rawResource)
-  const primaryFile = resource.primaryFile
-  const formatInfo = getFileFormatInfo(primaryFile?.mimeType, primaryFile?.originalFilename)
-  const primaryCategory = resource.categories[0]
+  const { family, groups } = resolved
+  const { familySlug, representative } = family
+  const primaryCategory = family.categories[0]
 
   // Family-specific editorial guidance (falls back to generic guidance below)
-  const familyContent = getArtifactFamilyContent(resource.slug)
-  const familySlug = getArtifactFamilySlug(resource.slug)
+  const familyContent = getArtifactFamilyContent(familySlug)
 
-  // Related templates: same family (other formats) first, then same category
-  const allResourcesResult = await listPublicResources({ limit: 100, sort: 'newest' })
-  const otherResources = allResourcesResult.data.filter((r) => r.id !== resource.id)
-  const sameFamily = otherResources.filter(
-    (r) => getArtifactFamilySlug(r.slug) === familySlug
+  // Version ledgers per format edition (raw records carry full history)
+  const variantVersions = new Map<string, { id: string; version: string; changelog: string | null; createdAt: Date }[]>()
+  await Promise.all(
+    family.variants.map(async (variant) => {
+      const raw = await getResourceBySlug(variant.resource.slug, {
+        includeUnpublished: false,
+      })
+      variantVersions.set(
+        variant.resource.id,
+        (raw?.versions ?? []).map((ver) => ({
+          id: ver.id,
+          version: ver.version,
+          changelog: ver.changelog ?? null,
+          createdAt: ver.createdAt,
+        })),
+      )
+    }),
   )
-  const sameCategory = otherResources.filter(
-    (r) =>
-      !sameFamily.includes(r) &&
+
+  // Related templates: other families, same category first
+  const otherFamilies = groups.filter((g) => g.familySlug !== familySlug)
+  const sameCategory = otherFamilies.filter(
+    (g) =>
       primaryCategory &&
-      r.categories.some((c) => c.id === primaryCategory.id)
+      g.categories.some((c) => c.id === primaryCategory.id),
   )
-  const relatedResources = [...sameFamily, ...sameCategory].slice(0, 6)
+  const relatedFamilies = [
+    ...sameCategory,
+    ...otherFamilies.filter((g) => !sameCategory.includes(g)),
+  ].slice(0, 6)
 
   // Related articles: prefer category/tag overlap with this template, else latest
   const allArticles = await getAllArticles()
   const matchTokens = new Set(
     [
-      ...resource.categories.map((c) => c.name.toLowerCase()),
+      ...family.categories.map((c) => c.name.toLowerCase()),
       ...familySlug.split('-'),
     ].filter((token) => token.length > 3)
   )
@@ -151,8 +199,6 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
       }
     : null
 
-  const downloadUrl = `/api/resources/${resource.id}/download`
-
   return (
     <main id="main-content" className="bg-slate-50 min-h-screen">
       {faqJsonLd && (
@@ -164,11 +210,11 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
       {/* Editorial Page Hero Banner */}
       <PageHeroBanner
         eyebrow={primaryCategory ? primaryCategory.name : 'Practitioner Resource'}
-        title={resource.title}
-        description={resource.description || 'Standardized operational blueprint and practitioner asset.'}
+        title={family.title}
+        description={family.description || 'Standardized operational blueprint and practitioner asset.'}
         breadcrumbs={[
           { label: 'Artifacts & Templates', href: '/artifacts' },
-          { label: resource.title },
+          { label: family.title },
         ]}
       />
 
@@ -192,15 +238,20 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
               {/* Resource Overview & Scope */}
               <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={cn('inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-bold uppercase', formatInfo.colorBadgeClass)}>
-                    {formatInfo.extension.replace('.', '')} Format
-                  </span>
+                  {family.variants.map((variant) => (
+                    <span
+                      key={variant.resource.id}
+                      className={cn('inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-bold uppercase', variant.formatInfo.colorBadgeClass)}
+                    >
+                      {variant.formatInfo.extension.replace('.', '')} Format
+                    </span>
+                  ))}
                   <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                    {resource.resourceType}
+                    {family.resourceType}
                   </span>
-                  {resource.currentVersion && (
+                  {representative.currentVersion && (
                     <span className="text-xs font-medium text-slate-500">
-                      Release v{resource.currentVersion.version}
+                      Release v{representative.currentVersion.version}
                     </span>
                   )}
                 </div>
@@ -211,7 +262,7 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
 
                 <div className="prose prose-slate max-w-none text-sm leading-relaxed text-slate-600 space-y-4">
                   <p>
-                    {resource.description || 'This artifact is an operational template engineered for procurement directors, strategic sourcing leads, and supply chain analysts to accelerate decision-making, enforce governance standards, and eliminate manual recalculations.'}
+                    {family.description || 'This artifact is an operational template engineered for procurement directors, strategic sourcing leads, and supply chain analysts to accelerate decision-making, enforce governance standards, and eliminate manual recalculations.'}
                   </p>
                   {familyContent && <p>{familyContent.overview}</p>}
                 </div>
@@ -234,12 +285,21 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
                 </div>
               )}
 
-              {/* Live Preview System */}
-              <div>
-                <h3 className="font-heading text-lg font-bold text-slate-900 mb-3">
+              {/* Live Preview System — one preview per available format */}
+              <div className="space-y-6">
+                <h3 className="font-heading text-lg font-bold text-slate-900">
                   Document Preview & File Verification
                 </h3>
-                <ArtifactPreview resource={resource} />
+                {family.variants.map((variant) => (
+                  <div key={variant.resource.id} className="space-y-3">
+                    {family.variants.length > 1 && (
+                      <h4 className="text-sm font-bold text-slate-900">
+                        {variant.formatInfo.label} edition
+                      </h4>
+                    )}
+                    <ArtifactPreview resource={variant.resource} />
+                  </div>
+                ))}
               </div>
 
               {/* Usage & Implementation Instructions */}
@@ -275,10 +335,13 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
                     </div>
                   </div>
 
-                  {(() => {
-                    const formatContent = getArtifactFormatContent(formatInfo.key)
+                  {family.variants.map((variant) => {
+                    const formatContent = getArtifactFormatContent(variant.formatKey)
                     return (
-                      <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
+                      <div
+                        key={variant.resource.id}
+                        className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4"
+                      >
                         <h3 className="font-heading text-lg font-bold text-slate-900">
                           {formatContent.heading}
                         </h3>
@@ -298,7 +361,7 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
                         </p>
                       </div>
                     )
-                  })()}
+                  })}
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
                     <h3 className="font-heading text-lg font-bold text-slate-900">
@@ -315,6 +378,7 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
                   </div>
                 </>
               ) : (
+              <>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
                 <h3 className="font-heading text-lg font-bold text-slate-900">
                   Practitioner Implementation Guidance
@@ -351,29 +415,73 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
                   </div>
                 </div>
               </div>
+
+              {family.variants.map((variant) => {
+                const formatContent = getArtifactFormatContent(variant.formatKey)
+                return (
+                  <div
+                    key={variant.resource.id}
+                    className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4"
+                  >
+                    <h3 className="font-heading text-lg font-bold text-slate-900">
+                      {formatContent.heading}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-slate-600">
+                      {formatContent.intro}
+                    </p>
+                    <ul className="space-y-2.5 text-sm text-slate-600">
+                      {formatContent.points.map((point) => (
+                        <li key={point} className="flex items-start gap-2.5">
+                          <span className="size-1.5 rounded-full bg-brand-sky shrink-0 mt-2" aria-hidden="true" />
+                          <span className="leading-relaxed">{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-sm leading-relaxed text-slate-600">
+                      {formatContent.closing}
+                    </p>
+                  </div>
+                )
+              })}
+              </>
               )}
 
-              {/* Version History */}
-              {rawResource.versions && rawResource.versions.length > 0 && (
+              {/* Version History — per format edition */}
+              {family.variants.some(
+                (variant) => (variantVersions.get(variant.resource.id)?.length ?? 0) > 0,
+              ) && (
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
                   <h3 className="font-heading text-lg font-bold text-slate-900">
                     Version Ledger & Audit Trail
                   </h3>
-                  <div className="divide-y divide-slate-100">
-                    {rawResource.versions.map((ver) => (
-                      <div key={ver.id} className="py-3 flex items-center justify-between text-xs">
-                        <div>
-                          <span className="font-bold text-slate-900">v{ver.version}</span>
-                          <span className="text-slate-500 ml-2">
-                            {ver.changelog || 'Production release'}
-                          </span>
+                  {family.variants.map((variant) => {
+                    const versions = variantVersions.get(variant.resource.id) ?? []
+                    if (versions.length === 0) return null
+                    return (
+                      <div key={variant.resource.id}>
+                        {family.variants.length > 1 && (
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                            {variant.formatInfo.label} edition
+                          </h4>
+                        )}
+                        <div className="divide-y divide-slate-100">
+                          {versions.map((ver) => (
+                            <div key={ver.id} className="py-3 flex items-center justify-between text-xs">
+                              <div>
+                                <span className="font-bold text-slate-900">v{ver.version}</span>
+                                <span className="text-slate-500 ml-2">
+                                  {ver.changelog || 'Production release'}
+                                </span>
+                              </div>
+                              <span className="text-slate-400">
+                                {formatResourceDate(ver.createdAt)}
+                              </span>
+                            </div>
+                          ))}
                         </div>
-                        <span className="text-slate-400">
-                          {formatResourceDate(ver.createdAt)}
-                        </span>
                       </div>
-                    ))}
-                  </div>
+                    )
+                  })}
                 </div>
               )}
             </div>
@@ -394,41 +502,55 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
                   </p>
                 </div>
 
-                {/* Primary Download CTA */}
-                <a
-                  href={downloadUrl}
-                  download={primaryFile?.originalFilename || `${resource.slug}${formatInfo.extension.toLowerCase()}`}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-900 py-3.5 px-4 text-sm font-bold text-white shadow-sm transition-all hover:bg-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky"
-                >
-                  <Download className="size-4" />
-                  <span>Download {formatInfo.extension} ({formatBytes(primaryFile?.fileSize)})</span>
-                </a>
+                {/* Download CTAs — one per available format */}
+                <div className="space-y-2.5">
+                  {family.variants.map((variant) => (
+                    <a
+                      key={variant.resource.id}
+                      href={`/api/resources/${variant.resource.id}/download`}
+                      download={variant.resource.primaryFile?.originalFilename || `${variant.resource.slug}${variant.formatInfo.extension.toLowerCase()}`}
+                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-900 py-3.5 px-4 text-sm font-bold text-white shadow-sm transition-all hover:bg-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky"
+                    >
+                      <Download className="size-4" />
+                      <span>Download {variant.formatInfo.extension} ({formatBytes(variant.resource.primaryFile?.fileSize)})</span>
+                    </a>
+                  ))}
+                </div>
 
                 {/* File Specifications Checklist */}
                 <div className="border-t border-slate-100 pt-4 space-y-2.5 text-xs text-slate-600">
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-slate-500">File Format:</span>
-                    <span className="font-semibold text-slate-900">{formatInfo.label}</span>
-                  </div>
+                  {family.variants.map((variant) => (
+                    <div key={variant.resource.id} className="space-y-2.5">
+                      {family.variants.length > 1 && (
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          {variant.formatInfo.label} edition
+                        </p>
+                      )}
+                      <div className="flex items-center justify-between py-1">
+                        <span className="text-slate-500">File Format:</span>
+                        <span className="font-semibold text-slate-900">{variant.formatInfo.label}</span>
+                      </div>
 
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-slate-500">File Size:</span>
-                    <span className="font-semibold text-slate-900">{formatBytes(primaryFile?.fileSize)}</span>
-                  </div>
+                      <div className="flex items-center justify-between py-1">
+                        <span className="text-slate-500">File Size:</span>
+                        <span className="font-semibold text-slate-900">{formatBytes(variant.resource.primaryFile?.fileSize)}</span>
+                      </div>
 
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-slate-500">Current Version:</span>
-                    <span className="font-semibold text-slate-900">{resource.currentVersion ? `v${resource.currentVersion.version}` : 'v1.0.0'}</span>
-                  </div>
+                      <div className="flex items-center justify-between py-1">
+                        <span className="text-slate-500">Current Version:</span>
+                        <span className="font-semibold text-slate-900">{variant.resource.currentVersion ? `v${variant.resource.currentVersion.version}` : 'v1.0.0'}</span>
+                      </div>
 
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-slate-500">Last Updated:</span>
-                    <span className="font-semibold text-slate-900">{formatResourceDate(resource.updatedAt)}</span>
-                  </div>
+                      <div className="flex items-center justify-between py-1">
+                        <span className="text-slate-500">Last Updated:</span>
+                        <span className="font-semibold text-slate-900">{formatResourceDate(variant.resource.updatedAt)}</span>
+                      </div>
+                    </div>
+                  ))}
 
                   <div className="flex items-center justify-between py-1">
                     <span className="text-slate-500">Total Downloads:</span>
-                    <span className="font-semibold text-slate-900">{resource.downloadCount}</span>
+                    <span className="font-semibold text-slate-900">{family.downloadCount}</span>
                   </div>
 
                   <div className="flex items-center justify-between py-1 text-emerald-600">
@@ -441,17 +563,17 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
                 </div>
 
                 {/* Author Card if author available */}
-                {resource.author && (
+                {family.author && (
                   <div className="border-t border-slate-100 pt-4">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
                       Editorial Reviewer & Contributor
                     </span>
                     <div className="flex items-center gap-3">
                       <div className="size-9 rounded-full bg-brand-sky/10 text-brand-sky font-bold flex items-center justify-center text-xs border border-brand-sky/20">
-                        {resource.author.name?.[0] || 'A'}
+                        {family.author.name?.[0] || 'A'}
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-slate-900">{resource.author.name}</p>
+                        <p className="text-xs font-bold text-slate-900">{family.author.name}</p>
                         <p className="text-[11px] text-slate-500">Supply Intelligence Editorial Board</p>
                       </div>
                     </div>
@@ -508,7 +630,7 @@ export default async function ArtifactDetailPage({ params }: ArtifactDetailPageP
       )}
 
       {/* Related Resources Grid */}
-      <RelatedArtifacts resources={relatedResources} />
+      <RelatedArtifacts families={relatedFamilies} />
 
       {/* Newsletter */}
       <NewsletterSection />

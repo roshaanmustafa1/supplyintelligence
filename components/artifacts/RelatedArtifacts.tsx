@@ -1,12 +1,12 @@
-import { ArtifactCard } from './ArtifactCard'
-import type { PublicResourceDTO } from '@/lib/services/resource.service'
+import { ArtifactFamilyCard } from './ArtifactFamilyCard'
+import type { ArtifactFamilyGroup } from '@/lib/artifact-families'
 
 interface RelatedArtifactsProps {
-  resources: PublicResourceDTO[]
+  families: ArtifactFamilyGroup[]
 }
 
-export function RelatedArtifacts({ resources }: RelatedArtifactsProps) {
-  if (!resources || resources.length === 0) return null
+export function RelatedArtifacts({ families }: RelatedArtifactsProps) {
+  if (!families || families.length === 0) return null
 
   return (
     <section className="border-t border-slate-200 py-12 sm:py-16 bg-slate-50/50">
@@ -21,8 +21,8 @@ export function RelatedArtifacts({ resources }: RelatedArtifactsProps) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {resources.map((item) => (
-            <ArtifactCard key={item.id} resource={item} />
+          {families.map((family) => (
+            <ArtifactFamilyCard key={family.familySlug} family={family} />
           ))}
         </div>
       </div>
