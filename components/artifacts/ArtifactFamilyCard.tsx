@@ -89,19 +89,24 @@ export function ArtifactFamilyCard({ family }: ArtifactFamilyCardProps) {
       <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex items-center -space-x-1.5">
-            {family.variants.map((variant) => (
-              <FormatLogo key={variant.resource.id} format={variant.formatKey} />
+            {[...new Set(family.formats)].map((formatKey) => (
+              <FormatLogo key={formatKey} format={formatKey} />
             ))}
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-white">
-              {family.variants
-                .map((variant) => variant.formatInfo.label)
-                .join(' · ')}
+              {[
+                ...new Map(
+                  family.variants.map((variant) => [
+                    variant.formatKey,
+                    variant.formatInfo.label,
+                  ]),
+                ).values(),
+              ].join(' · ')}
             </p>
             <p className="text-xs text-slate-400">
-              {family.variants.length}{' '}
-              {family.variants.length === 1 ? 'format' : 'formats'} ·{' '}
+              {new Set(family.formats).size}{' '}
+              {new Set(family.formats).size === 1 ? 'format' : 'formats'} ·{' '}
               {versionString}
             </p>
           </div>
