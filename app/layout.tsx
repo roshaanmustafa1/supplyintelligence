@@ -75,7 +75,6 @@ export const metadata: Metadata = {
     description:
       'Practical insights and expert perspectives on procurement, global supply chain, logistics, AI operations, and strategic enterprise project delivery.',
     images: ['/images/hero-container-ship.jpg'],
-    creator: '@SupplyIntel',
   },
   robots: {
     index: true,
