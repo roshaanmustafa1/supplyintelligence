@@ -13,7 +13,7 @@ export function OrganizationJsonLd({ url = 'https://supplyintelligence.org' }: O
     logo: `${url}/images/logo.png`,
     description:
       'Practical insights and expert perspectives on procurement, supply chain, AI, logistics and project delivery.',
-    publishingPrinciples: `${url}/#about-editorial`,
+    publishingPrinciples: `${url}/editorial-policy`,
   }
 
   return (

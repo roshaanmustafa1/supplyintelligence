@@ -7,6 +7,7 @@ import { ArticleMetaBar } from '@/components/blog/ArticleMetaBar'
 import { ArticleQuoteCard } from '@/components/blog/ArticleQuoteCard'
 import { ArticleMediaGallery } from '@/components/blog/ArticleMediaGallery'
 import { ArticleTagsShare } from '@/components/blog/ArticleTagsShare'
+import { AuthorBioBox } from '@/components/blog/AuthorBioBox'
 
 interface SingleArticleContentProps {
   article: Article
@@ -178,6 +179,9 @@ export function SingleArticleContent({ article }: SingleArticleContentProps) {
         tags={article.tags}
         tagLinks={article.tagLinks}
       />
+
+      {/* 10. Author Bio */}
+      <AuthorBioBox author={article.author} />
     </article>
   )
 }

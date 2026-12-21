@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { dashboardNavigation, isDashboardRouteActive } from './dashboard-navigation'
+import { getVisibleNavigation, isDashboardRouteActive } from './dashboard-navigation'
 import { dashboardAvatar, dashboardSidebarItem } from './dashboard-styles'
 
 interface DashboardSidebarProps {
@@ -42,7 +42,7 @@ export function DashboardSidebar({ user, compact = false, desktop = false, onClo
       )}
 
       <nav id={desktop ? 'dashboard-desktop-navigation' : 'dashboard-mobile-navigation'} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-2xl bg-dashboard-card p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Dashboard navigation">
-        {dashboardNavigation.map((section) => (
+        {getVisibleNavigation(user?.role).map((section) => (
           <div key={section.title} className="flex flex-col gap-0.5 not-first:mt-1.5 not-first:border-t not-first:border-dashboard-border not-first:pt-1.5">
             {section.title !== 'OVERVIEW' && (
               <h2 className={cn('m-0 flex h-6 shrink-0 items-center overflow-hidden px-2 text-xs font-semibold tracking-wide whitespace-nowrap text-dashboard-muted-foreground transition-opacity duration-300 ease-linear', visibilityClass)}>{section.title}</h2>

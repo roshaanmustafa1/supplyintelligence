@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { Inter, Geist_Mono, Poppins } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/theme-provider'
+import { CookieConsent } from '@/components/consent/CookieConsent'
 import { cn } from '@/lib/utils'
 
 const inter = Inter({
@@ -63,7 +65,7 @@ export const metadata: Metadata = {
         url: '/images/hero-container-ship.jpg',
         width: 1200,
         height: 630,
-        alt: 'Supply Intelligence - Leading Editorial Platform for Procurement and Logistics',
+        alt: 'Supply Intelligence — procurement and logistics analysis',
       },
     ],
   },
@@ -73,7 +75,6 @@ export const metadata: Metadata = {
     description:
       'Practical insights and expert perspectives on procurement, global supply chain, logistics, AI operations, and strategic enterprise project delivery.',
     images: ['/images/hero-container-ship.jpg'],
-    creator: '@SupplyIntel',
   },
   robots: {
     index: true,
@@ -93,6 +94,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT
+  const gaId = process.env.NEXT_PUBLIC_GA_ID
+  const hasGoogleTags = Boolean(adsenseClient || gaId)
+  // Set NEXT_PUBLIC_GOOGLE_CMP=1 once Google's certified CMP (Funding
+  // Choices) is enabled in AdSense. The custom banner is not a
+  // certified CMP, and hiding it then prevents two banners at once.
+  const googleCmpEnabled = process.env.NEXT_PUBLIC_GOOGLE_CMP === '1'
+
   return (
     <html
       lang="en"
@@ -100,9 +109,45 @@ export default function RootLayout({
       className={cn('antialiased font-sans', inter.variable, poppins.variable, fontMono.variable)}
     >
       <body className="flex min-h-screen flex-col overflow-x-clip bg-background text-foreground antialiased selection:bg-brand-blue/20 selection:text-foreground">
+        {hasGoogleTags && (
+          <Script id="google-consent-default" strategy="beforeInteractive">
+            {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+window.gtag = gtag;
+gtag('consent', 'default', {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  analytics_storage: 'denied',
+  functionality_storage: 'granted',
+  security_storage: 'granted'
+});`}
+          </Script>
+        )}
+        {gaId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`gtag('js', new Date());
+gtag('config', '${gaId}');`}
+            </Script>
+          </>
+        )}
+        {adsenseClient && (
+          <Script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+            crossOrigin="anonymous"
+            strategy="afterInteractive"
+          />
+        )}
         <ThemeProvider>
           {children}
         </ThemeProvider>
+        {!googleCmpEnabled && <CookieConsent autoShow={hasGoogleTags} />}
       </body>
     </html>
   )

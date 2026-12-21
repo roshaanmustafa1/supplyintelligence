@@ -1,6 +1,11 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/db'
-import { listPublicResources, type ResourceType } from '@/lib/services/resource.service'
+import { listPublicResources } from '@/lib/services/resource.service'
+import {
+  filterFamilyGroups,
+  groupResourcesByFamily,
+} from '@/lib/artifact-families'
+import type { FileFormatKey } from '@/lib/resource-utils'
 import { Reveal } from '@/components/common/Reveal'
 import { Container } from '@/components/common/Container'
 import { PageHeroBanner } from '@/components/common/PageHeroBanner'
@@ -32,26 +37,26 @@ interface ArtifactsPageProps {
   }>
 }
 
+const FAMILIES_PER_PAGE = 12
+
 export default async function ArtifactsPage({ searchParams }: ArtifactsPageProps) {
   const params = await searchParams
   const page = parseInt(params.page || '1', 10)
   const query = params.q || ''
-  const typeParam = params.type && params.type !== 'ALL' ? (params.type as ResourceType) : undefined
+  const typeParam = params.type && params.type !== 'ALL' ? params.type : undefined
   const formatParam =
     params.format && params.format !== 'ALL'
-      ? (params.format as 'xlsx' | 'docx' | 'pdf')
+      ? (params.format as FileFormatKey)
       : undefined
   const categorySlug = params.category && params.category !== 'ALL' ? params.category : undefined
 
-  // Fetch published resources and active categories concurrently
+  // Fetch every published resource and active categories concurrently.
+  // Resources are grouped into template families below, so filtering and
+  // pagination operate on families (one card per template), not on the
+  // individual PDF/Word/Excel editions.
   const [resourcesResult, categories] = await Promise.all([
     listPublicResources({
-      page: Math.max(1, isNaN(page) ? 1 : page),
-      limit: 12,
-      search: query || undefined,
-      resourceType: typeParam,
-      fileFormat: formatParam,
-      categorySlug,
+      limit: 200,
       sort: 'newest',
     }),
     prisma.resourceCategory.findMany({
@@ -59,6 +64,26 @@ export default async function ArtifactsPage({ searchParams }: ArtifactsPageProps
       select: { id: true, name: true, slug: true },
     }),
   ])
+
+  const families = filterFamilyGroups(
+    groupResourcesByFamily(resourcesResult.data),
+    {
+      search: query || undefined,
+      resourceType: typeParam,
+      fileFormat: formatParam,
+      categorySlug,
+    },
+  )
+  const total = families.length
+  const totalPages = Math.max(1, Math.ceil(total / FAMILIES_PER_PAGE))
+  const currentPage = Math.min(
+    Math.max(1, isNaN(page) ? 1 : page),
+    totalPages,
+  )
+  const pageFamilies = families.slice(
+    (currentPage - 1) * FAMILIES_PER_PAGE,
+    currentPage * FAMILIES_PER_PAGE,
+  )
 
   return (
     <main id="main-content" className="bg-slate-50 min-h-screen">
@@ -75,11 +100,11 @@ export default async function ArtifactsPage({ searchParams }: ArtifactsPageProps
         <Container size="full">
           <Reveal amount={0.05}>
           <ArtifactsFilter
-            initialResources={resourcesResult.data}
+            initialFamilies={pageFamilies}
             categories={categories}
-            total={resourcesResult.pagination.total}
-            currentPage={resourcesResult.pagination.page}
-            totalPages={resourcesResult.pagination.totalPages}
+            total={total}
+            currentPage={currentPage}
+            totalPages={totalPages}
             initialQuery={query}
             initialType={params.type || 'ALL'}
             initialFormat={params.format || 'ALL'}

@@ -14,6 +14,9 @@ interface UserItem {
   id: string
   email: string
   name: string | null
+  bio: string | null
+  jobTitle: string | null
+  slug: string | null
   role: string
   isActive: boolean
   createdAt: string
@@ -41,6 +44,10 @@ export function UsersManager({ initialUsers, currentUserId, currentRole }: Users
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [role, setRole] = useState('AUTHOR')
+  const [editingProfile, setEditingProfile] = useState<UserItem | null>(null)
+  const [profileBio, setProfileBio] = useState('')
+  const [profileJobTitle, setProfileJobTitle] = useState('')
+  const [profileSlug, setProfileSlug] = useState('')
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   // SUPER_ADMIN can only be assigned or managed by a SUPER_ADMIN.
@@ -75,7 +82,11 @@ export function UsersManager({ initialUsers, currentUserId, currentRole }: Users
     }
   }
 
-  async function patchUser(u: UserItem, changes: { role?: string; isActive?: boolean }, message: string) {
+  async function patchUser(
+    u: UserItem,
+    changes: { role?: string; isActive?: boolean; bio?: string | null; jobTitle?: string | null; slug?: string | null },
+    message: string
+  ) {
     setBusyId(u.id)
     setStatusMessage(null)
     try {
@@ -94,6 +105,25 @@ export function UsersManager({ initialUsers, currentUserId, currentRole }: Users
     } finally {
       setBusyId(null)
     }
+  }
+
+  function openProfileEditor(u: UserItem) {
+    setEditingProfile(u)
+    setProfileBio(u.bio ?? '')
+    setProfileJobTitle(u.jobTitle ?? '')
+    setProfileSlug(u.slug ?? '')
+    setStatusMessage(null)
+  }
+
+  async function handleProfileSave(e: React.FormEvent) {
+    e.preventDefault()
+    if (!editingProfile) return
+    await patchUser(
+      editingProfile,
+      { bio: profileBio.trim() || null, jobTitle: profileJobTitle.trim() || null, slug: profileSlug.trim() || null },
+      `Author profile updated for ${editingProfile.email}.`
+    )
+    setEditingProfile(null)
   }
 
   function toggleActive(u: UserItem) {
@@ -213,23 +243,34 @@ export function UsersManager({ initialUsers, currentUserId, currentRole }: Users
       header: 'Actions',
       align: 'right',
       alwaysVisible: true,
-      cell: (u) =>
-        canManage(u) ? (
+      cell: (u) => (
+        <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             disabled={busyId === u.id}
-            onClick={() => toggleActive(u)}
-            className={`rounded-lg border px-3 py-1 text-dashboard-caption font-semibold disabled:opacity-50 ${
-              u.isActive
-                ? 'border-destructive/30 text-destructive hover:bg-destructive/10'
-                : 'border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400'
-            }`}
+            onClick={() => openProfileEditor(u)}
+            className="rounded-lg border border-dashboard-border px-3 py-1 text-dashboard-caption font-semibold text-dashboard-foreground hover:bg-dashboard-accent disabled:opacity-50"
           >
-            {u.isActive ? 'Disable' : 'Enable'}
+            Author Profile
           </button>
-        ) : (
-          <span className="text-dashboard-caption text-dashboard-muted-foreground">—</span>
-        ),
+          {canManage(u) ? (
+            <button
+              type="button"
+              disabled={busyId === u.id}
+              onClick={() => toggleActive(u)}
+              className={`rounded-lg border px-3 py-1 text-dashboard-caption font-semibold disabled:opacity-50 ${
+                u.isActive
+                  ? 'border-destructive/30 text-destructive hover:bg-destructive/10'
+                  : 'border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400'
+              }`}
+            >
+              {u.isActive ? 'Disable' : 'Enable'}
+            </button>
+          ) : (
+            <span className="text-dashboard-caption text-dashboard-muted-foreground">—</span>
+          )}
+        </div>
+      ),
     },
   ]
 
@@ -361,6 +402,76 @@ export function UsersManager({ initialUsers, currentUserId, currentRole }: Users
             >
               {isLoading && <Loader2 className="size-3 animate-spin" />}
               <span>Create User</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {editingProfile && (
+        <form
+          onSubmit={handleProfileSave}
+          className="space-y-4 rounded-2xl border border-dashboard-border bg-dashboard-card p-5 shadow-sm"
+        >
+          <h3 className="font-heading text-dashboard-body font-semibold text-dashboard-foreground">
+            Author Profile — {editingProfile.name || editingProfile.email}
+          </h3>
+          <p className="text-sm text-dashboard-muted-foreground">
+            Shown on the public author page and at the end of this author&apos;s articles.
+          </p>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-dashboard-muted-foreground">Job title</label>
+            <input
+              type="text"
+              value={profileJobTitle}
+              onChange={(e) => setProfileJobTitle(e.target.value)}
+              maxLength={120}
+              placeholder="e.g. Senior Procurement Analyst"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-dashboard-muted-foreground">
+              Author page slug
+            </label>
+            <input
+              type="text"
+              value={profileSlug}
+              onChange={(e) => setProfileSlug(e.target.value)}
+              maxLength={80}
+              placeholder="e.g. raza-mustafa (leave empty to derive from name)"
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-dashboard-muted-foreground">
+              Public URL: /authors/{profileSlug.trim() || 'derived-from-name'}. Set this once
+              and keep it stable so the author page URL does not change.
+            </p>
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-dashboard-muted-foreground">Bio</label>
+            <textarea
+              value={profileBio}
+              onChange={(e) => setProfileBio(e.target.value)}
+              maxLength={600}
+              rows={4}
+              placeholder="Short professional bio (max 600 characters)"
+              className={inputClass}
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEditingProfile(null)}
+              className="rounded-xl border border-dashboard-border px-4 py-1.5 text-sm font-semibold text-dashboard-foreground hover:bg-dashboard-accent"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={busyId === editingProfile.id}
+              className="flex items-center gap-1.5 rounded-xl bg-brand-blue px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-blue/90 disabled:opacity-50"
+            >
+              {busyId === editingProfile.id && <Loader2 className="size-3 animate-spin" />}
+              <span>Save Profile</span>
             </button>
           </div>
         </form>
