@@ -72,7 +72,7 @@ const faqs = [
   {
     question: 'What is the standard editorial turnaround time?',
     answer:
-      'Submissions are reviewed by the editorial desk for fit with our coverage areas, accuracy, and clarity. Timelines vary with the depth of review a submission requires, so we do not promise a fixed turnaround.',
+      'Submissions are considered for fit with our coverage areas. Timelines vary, so we do not promise a fixed turnaround.',
   },
 ]
 
