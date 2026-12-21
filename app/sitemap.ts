@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { prisma } from '@/lib/db'
+import { listAuthorsWithPublishedArticles } from '@/lib/authors'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,7 +9,7 @@ type SitemapRow = { slug: string; updatedAt: Date }
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://supplyintelligence.org'
 
-  const [articles, resources] = await Promise.all([
+  const [articles, resources, authors] = await Promise.all([
     prisma.article.findMany({
       where: { status: 'PUBLISHED' },
       select: { slug: true, updatedAt: true },
@@ -19,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: 'desc' },
     }),
+    listAuthorsWithPublishedArticles(),
   ])
 
   const articleEntries: MetadataRoute.Sitemap = articles.map((article: SitemapRow) => ({
@@ -66,6 +68,41 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.8,
     },
+    {
+      url: `${baseUrl}/about`,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/editorial-policy`,
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/privacy-policy`,
+      changeFrequency: 'yearly',
+      priority: 0.4,
+    },
+    {
+      url: `${baseUrl}/terms`,
+      changeFrequency: 'yearly',
+      priority: 0.4,
+    },
+    {
+      url: `${baseUrl}/cookie-policy`,
+      changeFrequency: 'yearly',
+      priority: 0.4,
+    },
+    {
+      url: `${baseUrl}/disclaimer`,
+      changeFrequency: 'yearly',
+      priority: 0.4,
+    },
+    ...authors.map((author) => ({
+      url: `${baseUrl}/authors/${author.slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
     ...articleEntries,
     ...resourceEntries,
   ]

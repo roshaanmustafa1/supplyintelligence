@@ -54,6 +54,7 @@ export function MobileNavigation({ onOpenSearch }: MobileNavigationProps) {
     { label: 'Home', href: '/' },
     { label: 'Articles', href: '/articles' },
     { label: 'Artifacts & Templates', href: '/artifacts' },
+    { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
   ]
 

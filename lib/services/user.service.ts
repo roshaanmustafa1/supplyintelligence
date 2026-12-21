@@ -16,6 +16,9 @@ const userSelect = {
   id: true,
   email: true,
   name: true,
+  bio: true,
+  jobTitle: true,
+  slug: true,
   role: true,
   isActive: true,
   createdAt: true,
@@ -39,7 +42,10 @@ export async function createUser(input: { email: string; name?: string; password
   })
 }
 
-export async function updateUser(id: string, data: { role?: Role; isActive?: boolean }) {
+export async function updateUser(
+  id: string,
+  data: { role?: Role; isActive?: boolean; bio?: string | null; jobTitle?: string | null; slug?: string | null }
+) {
   return prisma.user.update({ where: { id }, data, select: userSelect })
 }
 

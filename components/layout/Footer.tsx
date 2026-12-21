@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Container } from '@/components/common/Container'
 import { Logo } from '@/components/layout/Logo'
+import { CookieSettingsButton } from '@/components/consent/CookieSettingsButton'
 
 export function Footer() {
   const navLinks = [
@@ -10,6 +11,16 @@ export function Footer() {
     { label: 'Articles', href: '/articles' },
     { label: 'Artifacts & Templates', href: '/artifacts' },
     { label: 'Contact', href: '/contact' },
+  ]
+
+  const legalLinks = [
+    { label: 'About', href: '/about' },
+    { label: 'Editorial Policy', href: '/editorial-policy' },
+    { label: 'Privacy Policy', href: '/privacy-policy' },
+    { label: 'Terms', href: '/terms' },
+    { label: 'Cookie Policy', href: '/cookie-policy' },
+    { label: 'Disclaimer', href: '/disclaimer' },
+    { label: 'Unsubscribe', href: '/unsubscribe' },
   ]
 
   return (
@@ -44,6 +55,25 @@ export function Footer() {
             </p>
           </div>
         </div>
+
+        {/* Legal & About Links */}
+        <nav aria-label="Legal and About" className="mt-8 border-t border-slate-800 pt-6">
+          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-400">
+            {legalLinks.map((link) => (
+              <li key={link.label}>
+                <Link
+                  href={link.href}
+                  className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-blue rounded-xs"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <CookieSettingsButton />
+            </li>
+          </ul>
+        </nav>
       </Container>
     </footer>
   )

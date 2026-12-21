@@ -29,6 +29,12 @@ model User {
   name          String?
   passwordHash  String?
   avatar        String?
+  // Public author profile (E-E-A-T)
+  bio           String?
+  jobTitle      String?
+  // Stable public author URL slug (e.g. "raza-mustafa"). Null falls back
+  // to a slug derived from the display name.
+  slug          String?   @unique
   // Role: SUPER_ADMIN | ADMIN | EDITOR | AUTHOR | VIEWER
   role          String    @default("AUTHOR")
   isActive      Boolean   @default(true)
@@ -807,4 +813,49 @@ model ResourceEvent {
 
   @@index([resourceId, eventType, createdAt])
   @@map("resource_events")
+}
+
+// ─── Public Engagement (contact form + newsletter) ─────────────────
+
+model ContactInquiry {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  company     String?
+  role        String?
+  inquiryType String
+  subject     String?
+  message     String
+  // Status: NEW | READ | REPLIED | ARCHIVED
+  status      String   @default("NEW")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("contact_inquiries")
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String?
+  createdAt DateTime @default(now())
+
+  @@map("newsletter_subscribers")
+}
+
+
+// Fixed-window rate-limit counters for public form endpoints.
+// Key is a SHA-256 hash of "<bucket>:<identifier>" so raw IPs/emails
+// are never stored. Rows are pruned opportunistically by the limiter.
+model RateLimitCounter {
+  key         String
+  windowStart BigInt
+  count       Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+  @@map("rate_limit_counters")
 }

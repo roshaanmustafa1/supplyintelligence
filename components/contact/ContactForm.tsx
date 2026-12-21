@@ -12,6 +12,7 @@ export function ContactForm() {
     inquiryType: 'editorial',
     subject: '',
     message: '',
+    website: '',
   })
 
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
@@ -44,11 +45,28 @@ export function ContactForm() {
 
     setStatus('loading')
 
-    // Simulate async submission
-    setTimeout(() => {
-      setTicketId(String(Math.floor(100000 + Math.random() * 900000)))
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      })
+      const data = await res.json().catch(() => null)
+
+      if (!res.ok || !data?.ok) {
+        setStatus('error')
+        setErrorMessage(
+          data?.error || 'Something went wrong. Please try again or email us directly.'
+        )
+        return
+      }
+
+      setTicketId(data.ticketId || '')
       setStatus('success')
-    }, 700)
+    } catch {
+      setStatus('error')
+      setErrorMessage('Something went wrong. Please try again or email us directly.')
+    }
   }
 
   const handleReset = () => {
@@ -60,6 +78,7 @@ export function ContactForm() {
       inquiryType: 'editorial',
       subject: '',
       message: '',
+      website: '',
     })
     setTicketId('')
     setStatus('idle')
@@ -72,15 +91,15 @@ export function ContactForm() {
           <CheckCircle2 className="size-8" />
         </div>
         <h3 className="text-2xl font-bold text-slate-900 mb-2">
-          Inquiry Successfully Dispatched
+          Inquiry Received
         </h3>
         <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed mb-6">
-          Thank you, <span className="font-semibold text-slate-900">{formData.name}</span>. Your inquiry has been routed to our <span className="font-semibold text-slate-900">{inquiryOptions.find((i) => i.value === formData.inquiryType)?.label}</span> desk.
+          Thank you, <span className="font-semibold text-slate-900">{formData.name}</span>. Your inquiry has been saved for our <span className="font-semibold text-slate-900">{inquiryOptions.find((i) => i.value === formData.inquiryType)?.label}</span> desk.
         </p>
 
         <div className="inline-block p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-500 mb-6">
-          <p className="font-semibold text-slate-700">Ticket Reference: #SI-{ticketId || '104829'}</p>
-          <p className="mt-0.5">Estimated response time: Within 1 business day</p>
+          <p className="font-semibold text-slate-700">Ticket Reference: #SI-{ticketId}</p>
+          <p className="mt-0.5">Please keep this reference for any follow-up.</p>
         </div>
 
         <div>
@@ -225,6 +244,20 @@ export function ContactForm() {
           onChange={handleChange}
           placeholder="Please outline the context of your inquiry, relevant data, or proposed collaboration..."
           className="w-full px-4 py-3 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand-sky focus:ring-1 focus:ring-brand-sky transition-all resize-y shadow-2xs"
+        />
+      </div>
+
+      {/* Honeypot: hidden from people, catches automated submissions */}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="contact-website">Website</label>
+        <input
+          id="contact-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={formData.website}
+          onChange={handleChange}
         />
       </div>
 
